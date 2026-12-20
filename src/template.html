@@ -222,59 +222,72 @@ const FACT=kind=>kind==='lab'?LAB():kind==='blank'?R(8).map(i=>OPEN(i+1)):[
    swing:[0,0,0,.08,.08,.08,.05,.05],tdrift:[.04,.04,.04,.06,.08,.08,0,0],timbre:[.42,.48,.5,.45,.45,.45,.45,.45],sdec:DECS([.7,.7,.6,.5,.5,.6,.35,1.1]),pick:[.6,.6,.5,.5,.5,.5,.5,.5],
    cut:[.62,.62,.62,.62,.62,.62,at(40,16000,420),at(40,16000,1800)],res:[.15,.15,.15,.15,.15,.15,.62,.3],envm:[.55,.55,.55,.55,.55,.55,.5,.55],acch:[.3,.3,.3,.3,.3,.3,.25,.25],slch:[.2,.2,.2,.2,.2,.2,.3,.3],octv:[.15,.15,.15,.15,.15,.15,.12,.1],
    drive:[.35,.2,.15,.1,.1,.15,.5,.25],level:[.9,.72,.55,.5,.5,.48,.66,.55],pan:[.5,.5,.5,.6,.38,.66,.5,.5],send:[.05,.22,.25,.1,.12,.2,.15,.35],gsend:0}),
- mk('Kalimba Garden',{rootNote:45,scale:SC('Major'),tempo:BPM(100),rmix:.3,decay:REV(3),size:.45,dmix:.12,dtime:DT('1/8'),symp:.2,favor:.4,move:.3,...CH([1,2],[4,2],[1,2],[5,2])},
-  {on:ON('11111110'),semi:[24,19,28,12,31,16,36,0],character:[.25,.27,.22,.25,.3,.2,.33,.25],grid:RT(['1/8','1/8','1/16','1/8','1/16','1/8','1/16','1/4']),steps:STP([5,7,9,11,6,10,13,8]),hits:HIT([3,4,5,5,4,3,5,3]),
-   nshape:SH(['Up','Wander','Up-down','Chord','Random','Down','Random','Chord']),span:NOTE()([5,7,6,4,8,5,6,3]),change:[.2,.15,.25,.1,.3,.2,.35,0],chance:[.9,.8,.6,.95,.55,.75,.4,1],sdec:DECS([1.4,1.6,1,2,1.2,1.5,1.1,2]),
-   pick:.6,body:.22,timbre:.55,level:[.64,.6,.54,.62,.52,.57,.46,.6],spread:.35}),
- mk('Harp and Drone',{rootNote:38,scale:SC('Dorian'),tempo:BPM(72),rmix:.55,decay:REV(8),size:.75,dmix:.2,dtime:DT('1/4'),dfb:.45,symp:.35,favor:.45,move:.25,...CH([1,4],[4,4],[1,4],[7,4])},
-  {on:ON('11111100'),vtype:[1,1,0,0,0,0,0,0],semi:[0,7,19,24,31,26,12,0],character:[.5,.25,0,0,.05,.5,0,0],grid:RT(['1/4','1/4','1/16','1/16T','1/8','1/2','1/8','1/4']),steps:STP([8,8,16,12,8,4,8,8]),hits:HIT([2,2,12,7,3,1,3,2]),
-   nshape:SH(['Chord','Chord','Up-down','Up','Wander','Chord','Wander','Chord']),span:NOTE()([1,1,15,10,6,5,6,4]),change:[0,0,.08,.15,.3,.1,.2,0],chance:[1,1,.9,.7,.4,.8,.5,.8],sdec:DECS([1,1,3,2.5,2,6,2,2]),
-   pick:[.5,.5,.35,.45,.6,.5,.5,.5],body:[0,0,.55,.5,.3,0,.3,0],timbre:[.4,.35,.45,.5,.55,.6,.5,.5],level:[.42,.36,.7,.6,.58,.5,.6,.6],cut:[.45,.4,.62,.62,.62,.62,.62,.62],atk:.8,rel:.75,send:[.5,.5,.6,.6,.7,.85,.6,.6]}),
- mk('Berlin Sequence',{rootNote:40,scale:SC('Minor'),tempo:BPM(118),rmix:.25,decay:REV(3.5),dmix:.3,dtime:DT('1/8.'),dfb:.5,dtone:.5,symp:.1,favor:.5,move:.85,...CH([1,2],[6,2],[3,2],[7,2])},
-  {on:ON('11111110'),vtype:[0,0,0,0,0,0,1,0],semi:[0,12,19,24,7,31,0,0],character:[.75,.75,.72,.78,.7,.62,.75,.75],grid:RT(['1/16','1/16','1/8','1/16','1/4','1/16T','1/4','1/8']),steps:STP([16,12,7,16,8,9,8,8]),hits:HIT([11,9,5,6,3,4,2,3]),
-   nshape:SH(['Up','Up-down','Random','Wander','Chord','Random','Chord','Up']),span:NOTE()([8,6,7,8,4,6,1,5]),change:[.05,.08,.2,.25,.05,.35,0,.1],chance:[1,.95,.8,.6,.9,.35,1,.8],sdec:DECS([.35,.4,.6,.45,1.4,.5,1,.5]),
-   timbre:[.35,.45,.5,.55,.4,.6,.4,.5],res:[.55,.5,.45,.5,.35,.4,.3,.5],drive:.18,pick:.55,level:[.9,.8,.75,.7,.8,.62,.42,.8],detune:.3,cut:[.62,.62,.62,.62,.62,.62,.35,.62],send:[.25,.35,.5,.55,.4,.7,.3,.4]}),
- mk('Glass Rain',{rootNote:36,scale:SC('Pentatonic'),tempo:BPM(66),rmix:.65,decay:REV(14),size:.85,shimmer:.35,dmix:.18,dtime:DT('1/4.'),dfb:.5,symp:.3,favor:.2,move:0,...CH([1,8])},
-  {semi:[36,31,28,40,24,33,19,43],character:[.5,.55,.48,.6,.45,.52,.42,.58],grid:RT(['Free','Free','1/8','Free','1/4','1/8T','1/2','1/16']),steps:STP([8,7,12,9,6,10,5,16]),hits:HIT([3,2,4,3,2,3,2,3]),
-   nshape:SH(['Random','Wander','Random','Random','Chord','Wander','Chord','Random']),span:NOTE(5)([8,6,10,6,5,8,4,6]),change:[.4,.35,.45,.5,.2,.4,.1,.55],chance:[.35,.3,.25,.3,.5,.25,.7,.18],
-   sdec:DECS([6,5,4.5,7,6,5,8,3.5]),pick:.5,timbre:[.6,.55,.65,.7,.5,.6,.45,.75],level:[.68,.66,.62,.58,.7,.62,.72,.52],send:.85,spread:.6}),
- mk('Broken Box',{rootNote:40,scale:SC('Phrygian'),tempo:BPM(92),rmix:.4,decay:REV(4),wear:.5,sat:.35,gchance:.35,gslice:.45,gstut:.45,grev:.3,gpit:.2,gdrop:.3,gcrush:.25,gsmear:.1,dmix:.2,dtime:DT('1/8'),dfb:.55,symp:.12,favor:.3,move:.5,...CH([1,2],[2,2])},
-  {semi:[24,19,12,0,31,27,15,7],character:[.85,.3,1,.15,.92,.6,.8,.25],grid:RT(['1/8','1/16','1/8','1/4','1/16','1/8T','1/16','1/2']),steps:STP([8,12,7,8,16,9,11,4]),hits:HIT([5,7,4,3,6,4,5,1]),
-   nshape:SH(['Up-down','Random','Wander','Chord','Random','Up','Wander','Chord']),span:NOTE()([8,7,6,4,9,6,7,3]),change:[.45,.55,.5,.2,.6,.4,.55,.1],chance:[.8,.65,.7,.9,.5,.6,.55,.9],
-   ratch:[.15,.3,.2,0,.35,.1,.25,0],sdec:DECS([1.5,.8,1.2,2.5,.6,1.4,.9,3]),drive:[.3,.2,.4,.15,.35,.25,.3,.1],pick:.6,gsend:[1,1,1,.4,1,1,1,.3],level:[.7,.6,.62,.68,.55,.58,.6,.6]})];
+ /* New Beat at its stomping slowest: a Linn kick, 707 snare and 626 clap, an 808 cowbell, and an organ stab over the acid line */
+ AH('Antwerp Stomp',{rootNote:38,scale:SC('Phrygian'),tempo:BPM(116),phrase:1/3,arr:.5,...CH([1,2],[2,2])},
+  [['Kick','Linn','Four on the floor'],['Snare','707','Backbeat'],['Clap','626','Backbeat'],['Closed hat','707','Eighths'],['Cowbell','808','Syncopated'],['Tom','707','Tom run']],['Acid','Stab'],
+  {character:[...MC(['Linn','707','626','707','808','707']),.5,.8],stn:.5,voic:1,level:[.9,.7,.55,.5,.42,.45,.64,.5]}),
+ /* acid house: 909 kit and two 303 lines, a saw low and a square answering it high */
+ AH('Acid Rain',{rootNote:33,scale:SC('Minor'),tempo:BPM(124),phrase:1/3,...CH([1,8])},
+  [['Kick','909','Four on the floor'],['Clap','909','Backbeat'],['Closed hat','909','Sixteenths'],['Open hat','909','Offbeat'],['Rim','808','Syncopated'],['Shaker','808','Off sixteenths']],['Acid','Acid'],
+  {cut:[.62,.62,.62,.62,.62,.62,at(40,16000,380),at(40,16000,700)],res:[.15,.15,.15,.15,.15,.15,.82,.72],character:[...MC(['909','909','909','909','808','808']),0,1],seed:SEED([1,1,1,1,1,1,5,88]),
+   drive:[.3,.2,.15,.1,.1,.15,.6,.4],chance:[1,1,.9,.95,.5,.6,.72,.55],sdec:DECS([.65,.6,.6,.5,.5,.6,.35,.3])}),
+ /* heavy and distorted, Lords of Acid style: the line screams through the drive, the scene builds and breaks */
+ AH('Acid Sermon',{rootNote:40,scale:SC('Phrygian'),tempo:BPM(128),phrase:1/3,arr:.8,sat:.45,...CH([1,4],[2,4])},
+  [['Kick','909','Kick and push'],['Clap','909','Backbeat'],['Open hat','909','Offbeat'],['Closed hat','606','Sixteenths'],['Ride','909','Eighths'],['Crash','909','Euclid']],['Acid','Stab'],
+  {steps:STP([16,16,16,16,16,32,16,16]),hits:HIT([4,4,4,4,4,1,4,4]),chance:[1,1,.95,.85,.6,1,.8,1],drive:[.4,.25,.15,.1,.1,.1,.9,.3],res:[.15,.15,.15,.15,.15,.15,.85,.35],
+   cut:[.62,.62,.62,.62,.62,.62,at(40,16000,520),at(40,16000,2000)],level:[.9,.72,.5,.45,.38,.4,.62,.5]}),
+ /* synth-pop New Beat: all Linn, chords moving through the minor key under a rounder square line */
+ AH('Body Talk',{rootNote:41,scale:SC('Minor'),tempo:BPM(120),phrase:1/3,arr:.3,favor:.4,...CH([1,2],[6,2],[7,2],[1,2])},
+  [['Kick','Linn','Four on the floor'],['Snare','Linn','Backbeat'],['Shaker','Linn','Off sixteenths'],['Closed hat','Linn','Eighths'],['Conga','Linn','Syncopated'],['Clave','626','Euclid']],['Acid','Stab'],
+  {character:[...MC(['Linn','Linn','Linn','Linn','Linn','626']),.8,.35],hits:HIT([4,4,4,4,4,5,4,4]),res:[.15,.15,.15,.15,.15,.15,.45,.25],envm:[.55,.55,.55,.55,.55,.55,.35,.5],stn:1,sub:0,send:[.05,.25,.15,.1,.2,.25,.2,.4]}),
+ /* the slow EBM end of New Beat: 626 and 606 drums, an electro kick and a dark low stab */
+ AH('Slow Brussels',{rootNote:36,scale:SC('Phrygian'),tempo:BPM(98),phrase:1/3,arr:.5,rmix:.24,...CH([1,4],[7,2],[2,2])},
+  [['Kick','626','Electro kick'],['Snare','626','Backbeat, ghosts'],['Clap','606','Backbeat'],['Closed hat','606','Eighths'],['Conga','626','Syncopated'],['Clave','626','Euclid']],['Acid','Stab'],
+  {character:[...MC(['626','626','606','606','626','626']),.9,.1],hits:HIT([4,4,4,4,4,3,4,4]),semi:[0,0,0,0,0,0,12,12],cut:[.62,.62,.62,.62,.62,.62,at(40,16000,500),at(40,16000,900)],sdec:DECS([.7,.6,.6,.5,.5,.6,.4,1.4])})];
+/* an acid scene: six drums, each [Instrument, machine, groove], and two synth voices (s) on 7 and 8, an octave and two
+   above the root. Anything in v replaces that setting for all eight voices */
+const AH=(name,g,d,s,v={})=>mk(name,{rmix:.16,decay:REV(1.6),size:.4,damp:.5,dmix:.14,dtime:DT('1/8.'),dfb:.35,dtone:.45,sat:.25,favor:.25,...g},
+ {on:ON('11111111'),kind:KD([...d.map(x=>x[0]),...s]),tmpl:GV([...d.map(x=>x[2]),'Euclid','Euclid']),character:[...MC(d.map(x=>x[1])),0,0],
+  semi:[0,0,0,0,0,0,12,24],grid:RT(Array(8).fill('1/16')),steps:STP(Array(8).fill(16)),chance:[1,1,.8,.9,.7,.6,.65,.7],change:[.03,.05,.1,.15,.2,.3,.1,.12],
+  fills:[0,.4,.1,.2,0,.3,0,0],accent:.65,nshape:SH(['Up','Up','Up','Up','Up','Up','Wander','Random']),span:NOTE()([1,1,1,1,1,1,6,5]),seed:SEED([1,1,1,1,1,1,13,71]),
+  swing:[0,0,.05,.08,.08,.08,.05,.05],tdrift:[.04,.04,.04,.06,.08,.08,0,0],timbre:.47,sdec:DECS([.65,.6,.6,.5,.5,.6,.35,.8]),
+  cut:[.62,.62,.62,.62,.62,.62,at(40,16000,450),at(40,16000,1600)],res:[.15,.15,.15,.15,.15,.15,.7,.3],envm:.55,acch:.3,slch:.25,octv:.12,stn:.75,detune:.45,sub:.2,
+  drive:[.3,.2,.15,.1,.1,.15,.45,.25],level:[.9,.72,.6,.52,.5,.5,.66,.55],pan:[.5,.5,.5,.6,.4,.66,.5,.5],send:[.05,.2,.2,.1,.12,.2,.15,.3],gsend:0,...v});
 const LAB=()=>[
- mk('Phase Clocks',{rootNote:43,scale:SC('Major'),tempo:BPM(126),rmix:.3,decay:REV(3),dmix:.1,dtime:DT('1/8'),symp:.12,favor:.3,move:0,...CH([1,8])},
-  {on:ON('11111100'),semi:[19,19,24,12,26,31,0,0],character:[.38,.4,.3,.36,.45,.32,.25,.25],grid:RT(['1/16','1/16','1/16','1/8','1/16','1/8','1/4','1/4']),steps:STP([12,13,11,12,14,9,8,8]),hits:HIT([9,9,8,7,10,5,3,3]),
-   nshape:SH(['Up','Up','Up-down','Up','Down','Up-down','Chord','Chord']),span:NOTE()([6,6,5,5,6,4,4,4]),change:0,seed:SEED([1,1,1,1,1,1,1,1]),chance:1,tdrift:0,sdec:DECS([.9,.9,.8,1.2,.8,1.1,2,2]),pick:.6,timbre:.55,
-   pan:[.2,.8,.5,.35,.65,.5,.5,.5],level:[.58,.58,.54,.56,.52,.53,.6,.6]}),
- mk('Seven Time',{rootNote:38,scale:SC('Dorian'),tempo:BPM(104),meter:1,rmix:.35,decay:REV(4),dmix:.2,dtime:DT('1/4T'),symp:.2,favor:.4,move:.5,...CH([1,2],[4,2],[5,1],[7,2])},
-  {semi:[12,19,24,0,31,16,26,7],character:[0,.25,.05,.02,.28,.1,.22,0],grid:RT(['1/8','1/8','1/8','1/4','1/16','1/8','1/16','1/2']),steps:STP([7,14,5,7,9,11,21,3]),hits:HIT([4,8,3,3,5,6,8,1]),
-   nshape:SH(['Up-down','Wander','Random','Chord','Up','Wander','Random','Chord']),span:NOTE()([7,8,5,4,6,7,8,3]),change:[.1,.2,.25,0,.15,.3,.35,0],chance:[1,.8,.7,1,.6,.7,.4,1],sdec:DECS([1.2,1.5,1,2,.8,1.4,.9,3]),body:[.3,0,.4,.5,0,.3,0,.4],level:[.68,.62,.6,.7,.55,.6,.5,.6]}),
- mk('Ratchet Engine',{rootNote:45,scale:SC('Minor'),tempo:BPM(124),rmix:.2,decay:REV(2.5),dmix:.3,dtime:DT('1/16T'),dfb:.6,dtone:.45,sat:.3,symp:.08,favor:.5,move:.7,...CH([1,1],[4,1],[1,1],[5,1])},
-  {on:ON('11111110'),semi:[0,12,19,24,7,31,14,0],character:[.75,.8,.72,.78,.75,.65,.85,.75],grid:RT(['1/8','1/16','1/8','1/16','1/4','1/16','1/8T','1/4']),steps:STP([8,16,6,12,8,10,9,8]),hits:HIT([5,9,4,7,3,5,4,3]),
-   nshape:SH(['Up','Random','Up-down','Wander','Chord','Random','Down','Chord']),span:NOTE()([5,8,6,7,4,6,5,3]),change:[.05,.2,.15,.25,0,.3,.2,0],chance:[1,.85,.9,.7,1,.5,.6,1],ratch:[.25,.4,.35,.45,0,.5,.3,0],swing:[.25,.25,.2,.25,0,.3,0,0],
-   sdec:DECS([.4,.28,.45,.32,1,.28,.5,1]),timbre:[.35,.5,.45,.55,.4,.6,.5,.4],res:.5,drive:.25,level:[.88,.74,.76,.7,.8,.62,.66,.6]}),
- mk('Triplet Weather',{rootNote:46,scale:SC('Major'),tempo:BPM(90),rmix:.45,decay:REV(6),dmix:.22,dtime:DT('1/4T'),dfb:.5,symp:.22,favor:.4,move:.35,...CH([1,2],[3,2],[6,2],[4,2])},
-  {semi:[24,19,12,28,31,16,36,0],character:[.5,0,.45,.05,.55,.25,.6,.02],grid:RT(['1/8T','1/8T','1/4T','1/16T','1/8T','1/4T','1/16T','1/2']),steps:STP([9,12,6,12,7,9,10,4]),hits:HIT([5,7,3,6,4,4,5,2]),
-   nshape:SH(['Up-down','Wander','Chord','Random','Up','Wander','Random','Chord']),span:NOTE()([7,8,5,7,5,6,6,3]),change:[.15,.2,.1,.3,.15,.25,.35,0],chance:[.9,.8,.9,.55,.7,.75,.35,1],swing:.3,tdrift:.5,
-   sdec:DECS([2.5,1.5,3,1.2,2.2,1.8,2.8,3]),body:[0,.35,0,.3,0,.2,0,.5],level:[.66,.64,.62,.55,.6,.62,.5,.62],send:.65}),
- mk('Koto Wander',{rootNote:40,scale:SC('Phrygian'),tempo:BPM(64),rmix:.45,decay:REV(6),size:.7,dmix:.15,dtime:DT('1/4.'),symp:.3,favor:.3,move:.2,...CH([1,6],[2,2])},
-  {on:ON('11111100'),semi:[19,24,12,31,16,7,0,0],character:[0,.03,0,.08,0,.02,0,0],grid:RT(['Free','1/8','1/4','Free','1/8T','1/2','1/4','1/4']),steps:STP([8,10,6,9,7,4,8,8]),hits:HIT([4,5,3,4,3,2,3,3]),
-   nshape:SH(['Wander','Wander','Chord','Random','Wander','Chord','Chord','Chord']),span:NOTE()([8,9,5,7,6,4,4,4]),change:[.3,.25,.1,.45,.3,.05,0,0],chance:[.55,.6,.8,.4,.5,.9,1,1],tdrift:.45,
-   sdec:DECS([2.5,2,3,2.2,1.8,4,2,2]),body:.55,pick:.72,timbre:[.5,.55,.4,.6,.5,.35,.5,.5],level:[.82,.78,.8,.7,.76,.8,.6,.6]}),
- mk('Night Drones',{rootNote:36,scale:SC('Minor'),tempo:BPM(60),rmix:.6,decay:REV(20),size:.9,shimmer:.2,dmix:.12,dtime:DT('1/2'),symp:.5,sfollow:1,glide:.7,favor:.6,move:.2,...CH([1,8],[6,8],[4,8],[5,8])},
-  {on:ON('11111110'),vtype:[1,1,1,1,0,0,0,0],semi:[0,7,12,15,24,31,19,0],character:[.75,.5,.12,.6,0,.5,.05,0],grid:RT(['1/4','1/4','1/4','1/4','Free','1/4','1/2','1/4']),steps:STP([8,8,8,8,7,9,5,8]),hits:HIT([2,2,2,2,3,2,2,2]),
-   nshape:SH(['Chord','Chord','Chord','Chord','Wander','Random','Chord','Chord']),span:NOTE()([1,1,1,1,7,6,4,1]),change:[0,0,0,0,.35,.4,.1,0],chance:[1,1,1,1,.3,.22,.4,1],sdec:DECS([1,1,1,1,5,6,7,1]),
-   level:[.5,.46,.42,.4,.72,.62,.7,.6],cut:[.4,.45,.55,.42,.62,.62,.62,.62],atk:.7,rel:.8,drift:.5,send:[.55,.6,.65,.6,.8,.9,.8,.6],timbre:[.35,.4,.45,.35,.5,.6,.45,.5]}),
- mk('Always New',{rootNote:38,scale:SC('Suspended'),tempo:BPM(110),rmix:.35,decay:REV(4),dmix:.25,dtime:DT('1/8.'),dfb:.55,symp:.2,favor:.2,move:.3,...CH([1,4],[3,4])},
-  {semi:[24,19,31,12,28,36,17,0],character:[.5,.45,.55,.25,.6,.5,.3,.05],grid:RT(['1/16','1/8','1/16','1/8','1/16T','1/8T','1/16','1/4']),steps:STP([16,8,12,10,9,6,13,8]),hits:HIT([7,4,5,5,4,3,6,3]),
-   nshape:SH(['Random','Random','Wander','Random','Random','Wander','Random','Chord']),span:NOTE(4)([8,6,7,5,6,5,7,3]),change:1,chance:[.6,.7,.5,.65,.45,.6,.4,.85],sdec:DECS([.9,1.2,.8,1.4,.7,1.5,.8,2]),level:[.6,.62,.56,.62,.52,.5,.55,.62]}),
- mk('Total Collapse',{rootNote:37,scale:SC('Chromatic'),tempo:BPM(140),rmix:.35,decay:REV(5),wear:.7,sat:.5,gchance:.7,gslice:.35,gstut:.6,grev:.5,gpit:.5,gdrop:.4,gcrush:.4,gsmear:.2,gfb:.4,dmix:.3,dfb:.7,dtime:DT('1/16'),loose:.4,rnd:.6,favor:.1,move:.6,...CH([1,1],[2,1],[5,1],[4,1])},
-  {semi:[12,19,24,0,31,13,6,-12],character:[1,.95,.9,1,.85,1,.92,.8],grid:RT(['1/16','1/8','1/16T','1/4','1/32','1/16','Free','1/2']),steps:STP([13,7,11,8,16,9,10,5]),hits:HIT([8,4,6,3,9,5,5,2]),
-   nshape:SH(['Random','Wander','Random','Chord','Random','Up-down','Random','Chord']),span:NOTE(12)([13,9,11,5,15,8,10,3]),change:[.8,.7,.85,.3,.9,.75,.8,.2],chance:.75,ratch:[.5,.3,.45,0,.6,.4,.5,0],
-   sdec:DECS([.5,.8,.4,1.5,.25,.6,.7,2]),drive:.5,nb:[.2,.3,0,.2,.4,0,.3,0],fold:[.1,.2,.3,0,.2,.1,.3,0],level:[.7,.68,.66,.74,.58,.66,.62,.7]})];
-/* scenes from LCDrone that shipped before LCAcid's own: replaced unless they were saved */
-const OLDN={starter:['Slow Dawn','Pure Just Tones','Foundry','Lush Cathedral','Open Slot 5','Open Slot 6','Open Slot 7','Open Slot 8'],lab:['Slow Beating','Falling Keys','Solar Tide','Copy of a Copy','Pressure','Mains Hum','Interlocking Reeds','Total Failure']},isOld=(d,i)=>OLDN[d.kind]?.[i]!=null&&OLDN[d.kind][i]===d.scenes?.[i]?.name&&!d.saved?.[i];
+ /* Chicago: an 808 jacking under one saw line and a plucked answer */
+ AH('Chicago Jack',{rootNote:36,scale:SC('Minor'),tempo:BPM(122),phrase:1/3,...CH([1,8])},
+  [['Kick','808','Four on the floor'],['Clap','808','Backbeat'],['Closed hat','808','Sixteenths'],['Cowbell','808','Syncopated'],['Rim','808','Euclid'],['Conga','808','Euclid']],['Acid','Pluck'],
+  {character:[...MC(['808','808','808','808','808','808']),0,.75],hits:HIT([4,4,4,4,5,3,4,3]),rot:ROT([0,0,0,0,2,1,0,0]),swing:.15,grid:RT(['1/16','1/16','1/16','1/16','1/16','1/16','1/16','1/8']),level:[.9,.72,.55,.45,.45,.5,.66,.45]}),
+ /* acid trance: two lines locked a fifth apart, building and breaking */
+ AH('Hard Floor',{rootNote:38,scale:SC('Minor'),tempo:BPM(136),phrase:1/3,arr:.9,...CH([1,8])},
+  [['Kick','909','Four on the floor'],['Clap','909','Backbeat'],['Open hat','909','Offbeat'],['Closed hat','909','Sixteenths'],['Ride','909','Eighths'],['Shaker','707','Off sixteenths']],['Acid','Acid'],
+  {semi:[0,0,0,0,0,0,12,19],character:[...MC(['909','909','909','909','909','707']),0,0],res:[.15,.15,.15,.15,.15,.15,.85,.8],cut:[.62,.62,.62,.62,.62,.62,at(40,16000,400),at(40,16000,650)],drive:[.3,.2,.15,.1,.1,.15,.65,.55],seed:SEED([1,1,1,1,1,1,31,31]),level:[.9,.7,.5,.45,.35,.4,.6,.5]}),
+ /* EBM: everything on the 606, a low square line and a high one */
+ AH('EBM Machine',{rootNote:40,scale:SC('Phrygian'),tempo:BPM(116),phrase:1/3,sat:.4,...CH([1,8])},
+  [['Kick','606','Eighths'],['Snare','606','Backbeat'],['Clap','606','Backbeat'],['Closed hat','606','Sixteenths'],['Tom','606','Tom run'],['Rim','606','Syncopated']],['Acid','Acid'],
+  {semi:[0,0,0,0,0,0,0,12],character:[...MC(['606','606','606','606','606','606']),1,1],acch:.15,slch:.05,octv:.05,chance:[1,1,.8,.9,.7,.6,.95,.5],res:[.15,.15,.15,.15,.15,.15,.5,.6]}),
+ /* electro: a broken 808 kick and a stab on the chord changes */
+ AH('Electro Funk',{rootNote:43,scale:SC('Dorian'),tempo:BPM(110),phrase:1/3,...CH([1,2],[4,2])},
+  [['Kick','808','Break kick'],['Snare','808','Backbeat'],['Clap','808','Backbeat'],['Closed hat','808','Sixteenths'],['Cowbell','808','Euclid'],['Tom','808','Tom run']],['Acid','Stab'],
+  {character:[...MC(['808','808','808','808','808','808']),1,.55],hits:HIT([4,4,4,4,3,4,4,4]),swing:.2,stn:.5,level:[.95,.7,.5,.5,.4,.45,.6,.5]}),
+ /* rave: everything through Crushed, a stab ringing over a line run hot */
+ AH('Crushed Rave',{rootNote:37,scale:SC('Minor'),tempo:BPM(140),phrase:1/3,arr:.6,sat:.5,...CH([1,4],[6,4])},
+  [['Kick','Crushed','Four on the floor'],['Clap','Crushed','Backbeat'],['Open hat','Crushed','Offbeat'],['Closed hat','Crushed','Sixteenths'],['Snare','Crushed','Euclid'],['Crash','Crushed','Euclid']],['Acid','Stab'],
+  {steps:STP([16,16,16,16,16,32,16,16]),hits:HIT([4,4,4,4,3,1,4,4]),rot:ROT([0,0,0,0,3,0,0,0]),drive:[.4,.3,.2,.2,.2,.2,1,.5],res:[.15,.15,.15,.15,.15,.15,.8,.4],level:[.9,.7,.5,.45,.45,.4,.58,.5]}),
+ /* psychedelic acid: fast, Phrygian, two lines wandering against each other */
+ AH('Goa Acid',{rootNote:40,scale:SC('Phrygian'),tempo:BPM(145),phrase:1/3,arr:.4,dmix:.25,dfb:.5,...CH([1,8])},
+  [['Kick','909','Four on the floor'],['Open hat','909','Offbeat'],['Closed hat','909','Sixteenths'],['Clap','909','Backbeat'],['Shaker','707','Off sixteenths'],['Ride','909','Eighths']],['Acid','Acid'],
+  {semi:[0,0,0,0,0,0,12,24],character:[...MC(['909','909','909','909','707','909']),0,.6],nshape:SH(['Up','Up','Up','Up','Up','Up','Wander','Wander']),span:NOTE()([1,1,1,1,1,1,9,9]),seed:SEED([1,1,1,1,1,1,44,45]),res:[.15,.15,.15,.15,.15,.15,.78,.7],level:[.9,.5,.5,.6,.4,.35,.6,.5]}),
+ /* a slow line over a drone: voice 8 holds the root while percussion ticks around it */
+ AH('Drone Acid',{rootNote:33,scale:SC('Minor'),tempo:BPM(90),phrase:1/3,rmix:.4,decay:REV(5),...CH([1,8])},
+  [['Kick','808','Electro kick'],['Shaker','707','Off sixteenths'],['Closed hat','707','Euclid'],['Rim','707','Euclid'],['Tom','808','Tom run'],['Conga','808','Euclid']],['Acid','Pluck'],
+  {vtype:[0,0,0,0,0,0,0,1],semi:[0,0,0,0,0,0,12,0],character:[...MC(['808','707','707','707','808','808']),0,.3],hits:HIT([4,4,5,3,4,3,4,4]),rot:ROT([0,0,1,2,0,3,0,0]),level:[.85,.5,.45,.45,.45,.45,.62,.55],send:[.05,.3,.25,.3,.3,.3,.3,.5]}),
+ /* odd loops: every drum on its own Euclidean length, so they phase against the acid line */
+ AH('Euclid Lab',{rootNote:38,scale:SC('Dorian'),tempo:BPM(120),phrase:1/3,...CH([1,4],[4,4])},
+  [['Kick','707','Euclid'],['Snare','Linn','Euclid'],['Closed hat','626','Euclid'],['Clave','626','Euclid'],['Conga','Linn','Euclid'],['Cowbell','808','Euclid']],['Acid','Stab'],
+  {steps:STP([16,12,10,9,7,13,15,16]),hits:HIT([4,3,7,4,3,5,4,4]),rot:ROT([0,3,1,2,0,4,0,0]),change:[.05,.15,.2,.2,.25,.25,.15,.1],level:[.9,.62,.5,.45,.5,.42,.62,.5]})];
+/* scenes that shipped in earlier versions: replaced unless they were saved */
+const OLDN={starter:[null,null,null,'Kalimba Garden','Harp and Drone','Berlin Sequence','Glass Rain','Broken Box'],lab:['Phase Clocks','Seven Time','Ratchet Engine','Triplet Weather','Koto Wander','Night Drones','Always New','Total Collapse']},isOld=(d,i)=>OLDN[d.kind]?.[i]!=null&&OLDN[d.kind][i]===d.scenes?.[i]?.name&&!d.saved?.[i];
 /* a set's journey: for each scene, seconds to morph in and to hold (null skips it), and what happens after the last one */
 const HOLDS=[null,0,10,30,60,120,180,300,600,900,1200,1800,3600],MORPHS=[0,10,30,60,120,180,300,600,1200,1800],ENDS={repeat:'Repeat',stay:'Stay on the last scene',fade:'Fade out'};
 /* the starter set builds up from one voice, so its first two scenes are short; bar: scene changes wait for the next bar line */
