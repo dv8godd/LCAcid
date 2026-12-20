@@ -52,7 +52,7 @@ const fall=t=>Math.pow(10,-3/(Math.max(.002,t)*SR));
    filter (in bursts for a clap), six square waves through a filter for metal, and a click. A machine is a set of
    values for those parts, and the Sound knob blends the values of five of them (808, 909, 606, 707 and Crushed),
    so a kick can sit anywhere between an 808 and a 909. Times are how long each part takes to fall 60 dB ---- */
-const DK=['','kick','snare','clap','ch','oh','tom','rim','bell'];
+const DK=['','kick','snare','clap','ch','oh','tom','rim','bell'],AK=9; /* AK: the Instrument number of the acid line */
 /* the 808's six square oscillators for cymbals and hats, and its two for the cowbell */
 const METAL=[205.3,304.4,369.6,522.7,540,800],BELL=[540,800];
 /* parts, by name: f0 start pitch and f1 end pitch (Hz), ps pitch fall (s), ta body time, aa body level, fb second tone (Hz), tb its time,
@@ -104,6 +104,9 @@ class Acid extends AudioWorkletProcessor{
   this.dv=R_(8).map(newDrone);
   this.pv=R_(8).map(()=>({n:0,nb:0,q:[],u:new Float32Array(MAXS),uf:new Float32Array(MAXS),seed:-1,sf:-1,m:0,lp:Math.random(),r0:0,r1:0,lz3:[1,2,20],chao:0,
    /* for the step ring on the page: the pattern last played, the step it is on, and the step of the last note that sounded */st:8,h:0,r:0,pos:-1,lit:-1,litc:0,mk:-1}));
+  /* per voice, the acid line: oscillator phase, pitch now and gliding to, gate left (samples), amp, filter and accent envelopes, whether the
+     last note slides into the next, and the filter's four stages */
+  this.av=R_(8).map(()=>({ph:0,lf:0,tlf:0,gate:0,amp:0,fe:0,ae:0,acc:0,tie:0,kf:1,sl:0,y:new Float64Array(4),g:0,c:0}));
   this.notes=R_(8).map(()=>R_(NP).map(newNote));this.bz=R_(8).map(()=>new Float64Array(8));this.dc=R_(8).map(()=>new Float64Array(4));
   this.out=R_(8).map(()=>new Float32Array(N));this.pk=new Float32Array(8);this.bus=new Float64Array(8);this.quiet=new Uint8Array(8);
   this.pa=new Float32Array(N);this.pb=new Float32Array(N);this.vL=new Float32Array(N);this.vR=new Float32Array(N);
@@ -180,6 +183,27 @@ class Acid extends AudioWorkletProcessor{
    const cr=cl(.35+.5*pick,0,1);o.bq=Math.pow(2,2+6*(1-cr));o.bds=1+Math.round(cr*cr*14);o.bc=0;o.bh=0;o.bgt=Math.random()<.18?.06:1;o.bgs=o.bgt}
   /* Sub, a sine an octave down, and Noise, a short scrape at the start */
   const sb=P('sub'),nz=P('noise');o.sp=0;o.sd=f*.5/SR;o.se=sb>.002?sb*v*.6:0;o.sek=fall(dec);o.ne=nz>.002?nz*v*.5:0;o.nek=fall(.025+.06*(1-pick));o.nz=0}
+ /* ---- the acid line: one oscillator, saw or square or between (Sound), into a four-pole ladder filter that the
+    oscillator drives into saturation. Each note opens the filter by Env mod and lets it close over Decay. An accent
+    plays louder, opens the filter further and closes it faster, and accents close together build up, like the
+    accent circuit they come from. A note that slides keeps the gate open and glides into the next note's pitch
+    instead of starting again. Drive, after this, is the distortion pedal ---- */
+ acid(i,hits,a,b,m){const V=this.av[i],P=k=>this.P(i,k),y=V.y,tu=P('tune')/12+(P('fine')+this.bend*200)/1200+this.oupT;
+  const wv=cl(P('character'),0,1),cut=P('cut'),res=cl(P('res'),0,1),em=P('envm'),dec=Math.max(.05,P('sdec')),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
+  const kd=fall(dec),kda=fall(Math.min(dec,.22)),kg=1-Math.exp(-1/(.05*SR)),ka=1-Math.exp(-1/(.003*SR)),kr=Math.exp(-1/(.01*SR)),kas=Math.exp(-1/(.25*SR)),kq=res*4.1,comp=1+res*1.3;
+  let hi=0,g=V.g,c=V.c;
+  for(let k=0;k<N;k++){
+   while(hi<hits.length&&hits[hi][2]<=k){const h=hits[hi++],acc=h[1]>.95?1:0,glide=V.tie&&V.gate>0;V.tlf=h[0];if(!glide){V.lf=h[0];V.fe=1;V.kf=acc?kda:kd}
+    V.acc=acc;if(acc)V.ae=Math.min(1.8,V.ae*.6+1);V.gate=h[4];V.tie=h[3];V.sl=glide?1:0}
+   if(V.sl)V.lf+=(V.tlf-V.lf)*kg;
+   const dt=Math.min(.45,Math.pow(2,V.lf+tu)/SR);let p=V.ph+dt;if(p>=1)p-=1;V.ph=p;
+   const q=p+.5-(p>=.5?1:0),osc=(1-wv)*(2*p-1-blep(p,dt))+wv*.8*((p<.5?1:-1)+blep(p,dt)-blep(q,dt));
+   if(V.gate>0){V.gate--;V.amp+=(1-V.amp)*ka}else V.amp*=kr;
+   if(((c++)&7)===0){const fc=cl(cut*mc*Math.pow(2,(em+acA*V.acc*.5)*V.fe*5+acA*V.acc*V.ae*1.6),25,SR*.33);g=1-Math.exp(-2*Math.PI*fc/SR)}
+   V.fe*=V.kf;V.ae*=kas;
+   const x=th((osc-kq*y[3])*1.15);y[0]+=g*(x-y[0]);y[1]+=g*(y[0]-y[1]);y[2]+=g*(y[1]-y[2]);y[3]+=g*(y[2]-y[3]);
+   const o=y[3]*comp*V.amp*(.62+.45*acA*V.acc)*.95;a[k]+=o;b[k]+=o}
+  V.g=g;V.c=c}
  /* ---- drums ---- */
  /* starts drum kind dk as note o of voice i at velocity v (1 is an accent). Tone makes it brighter, Decay longer,
     Pick is the snare's and clap's snap and the kick's click, Tune moves every pitch in it */
@@ -266,8 +290,13 @@ class Acid extends AudioWorkletProcessor{
   /* Fill adds hits until, at the top, every step is one */
   const fa=this.pp&PP_FILL?this.G('xfill'):0;if(fa>0)h=Math.round(h+(st-h)*fa);
   /* a Groove other than Euclid replaces Steps and Hits with one of the grooves the page sends (TPL) */
-  const tp=Math.round(q('tmpl'))>0&&TPL[Math.round(q('tmpl'))],ts=tp?tp.length:st;
-  return{len:q('grid')*this.tm,st:ts,h:tp?[...tp].filter(c=>c!=='.').length:h,r:Math.round(q('rot'))%ts,s:Math.round(q('seed')),sh:Math.round(q('nshape')),span:q('span'),u:f?v.uf:v.u,fa,tp}}
+  const ac=Math.round(q('kind'))===AK,tp=!ac&&Math.round(q('tmpl'))>0&&TPL[Math.round(q('tmpl'))],ts=tp?tp.length:st;if(ac)h=st;
+  return{ac,len:q('grid')*this.tm,st:ts,h:tp?[...tp].filter(c=>c!=='.').length:h,r:Math.round(q('rot'))%ts,s:Math.round(q('seed')),sh:Math.round(q('nshape')),span:q('span'),u:f?v.uf:v.u,fa,tp}}
+ /* an acid line's step pos: whether it plays (g), is accented (a), slides into the next (s) and jumps an octave (o).
+    All four come from the step's one random value, so Change rewrites a whole step at a time and the line keeps
+    its shape between rewrites. Chance is how many steps play, and Fill (fi) plays more of them */
+ astep(i,p,pos,fi){const x=Math.floor(p.u[pos]*4294967296)|0,P=k=>this.P(i,k);
+  return{g:hs(x,i,1,1)<Math.max(P('chance'),fi),a:hs(x,i,2,2)<P('acch'),s:hs(x,i,3,3)<P('slch'),o:hs(x,i,4,4)<P('octv')?(hs(x,i,5,5)<.5?-1:1):0}}
  /* the length of voice i's loop in settings t, for Change to know which step it is rewriting */
  nst(i,t){const o=i*NV,g=Math.round(t[o+VI.tmpl]);return g>0&&TPL[g]?TPL[g].length:cl(Math.round(t[o+VI.steps]),1,MAXS)}
  /* a groove's step pos: 0 rests, else the velocity. X is an accent, x a hit and g a ghost note. Change makes some steps
@@ -313,6 +342,11 @@ class Acid extends AudioWorkletProcessor{
    /* Change: each time the loop passes a step, it may draw that step a new random value (in both loops during a morph) */
    if(hs(sT,i,n,H_MUT)<chg)v.u[n%this.nst(i,this.tg)]=hs(sT,i,n,H_NEW);
    if(mo&&hs(v.sf,i,n,H_MUT)<chg)v.uf[n%this.nst(i,this.tf)]=hs(v.sf,i,n,H_NEW);
+   if(p.ac){/* an acid line: a note on every step that plays, held for half the step, or to the next one when it slides */
+    let mk=0;for(let k=0;k<p.st;k++)if(this.astep(i,p,k,0).g)mk|=1<<k;v.mk=mk;const a=this.astep(i,p,pos,p.fa);
+    if(a.g){const lp=this.pitchOf(i,f&&this.Hf?this.Hf:this.H,p,pos,n,B)+a.o;let t=B;if(len>0&&Math.round((B-this.org)/len)%2===1)t+=cl(this.P(i,'swing'),0,1)*len*.5;
+     v.q.push({b:t,f:lp,v:a.a?1:.7,p:pos,d:dur*(a.s?1.04:.5),sl:a.s?1:0})}
+    v.n=n+1;v.nb=len>0?this.org+(Math.floor((B-this.org)/len+1e-6)+1)*len:B+dur;continue}
    let tv=-1;if(p.tp){tv=this.tstep(p,pos,chg,p.fa>0&&hs(s,i,n,H_FILL)<p.fa);let mk=0;for(let k=0;k<p.st;k++)if(this.tstep(p,k,chg,0))mk|=1<<k;v.mk=mk}else v.mk=-1;
    if((p.tp?tv>0:euc(pos,p.st,p.h,p.r))&&(tv>=1||hs(s,i,n,H_CH)<Math.max(this.P(i,'chance'),p.fa))){
     const lp=this.pitchOf(i,f&&this.Hf?this.Hf:this.H,p,pos,n,B),drift=cl(this.P(i,'tdrift'),0,1),onBeat=Math.abs(B-this.org-Math.round(B-this.org))<1e-6;
@@ -324,7 +358,7 @@ class Acid extends AudioWorkletProcessor{
     const rn=hs(s,i,n,H_RAT)<Math.max(this.P(i,'ratch'),p.fa*this.G('xfrat'))?2+Math.floor(hs(s,i,n,H_RATN)*3):1;
     for(let j=0;j<rn;j++)v.q.push({b:t+j*dur/rn,f:lp,v:vel*Math.pow(.8,j),p:pos,d:dur/rn})}
    v.n=n+1;v.nb=len>0?this.org+(Math.floor((B-this.org)/len+1e-6)+1)*len:B+dur}
-  const dk=Math.round(this.T(i,'kind')),out=[];if(v.q.length){const keep=[];for(const e of v.q){if(e.b<b1){if(play){out.push([e.f,e.v,cl(Math.round((e.b-b0)/this.bps*SR),0,N-1)]);v.lit=e.p??-1;v.litc++;const L=this.mlog;if(L)L.n.push([i,Math.max(0,e.b-L.b0),dk>0?GM[dk]:this.midiOf(e.f),e.v,e.d||.25])}}else keep.push(e)}v.q=keep}
+  const dk=Math.round(this.T(i,'kind')),out=[];if(v.q.length){const keep=[];for(const e of v.q){if(e.b<b1){if(play){out.push([e.f,e.v,cl(Math.round((e.b-b0)/this.bps*SR),0,N-1),e.sl||0,Math.round((e.d||.25)/this.bps*SR)]);v.lit=e.p??-1;v.litc++;const L=this.mlog;if(L)L.n.push([i,Math.max(0,e.b-L.b0),dk>0&&dk<AK?GM[dk]:this.midiOf(e.f),e.v,e.d||.25])}}else keep.push(e)}v.q=keep}
   return out.sort((a,b)=>a[2]-b[2])}
  /* the voice's slow modulation, shared by both voice types: moves V.m toward the chosen shape at phase V.lp */
  wave(i,V,rate,bt){const lp=V.lp,h=(1-Math.cos(Math.PI*lp))/2,sh=this.P(i,'shape')*5,a=Math.min(4,sh|0),fr=sh-a;
@@ -335,11 +369,13 @@ class Acid extends AudioWorkletProcessor{
  plucks(i,dr){const ns=this.notes[i],hits=this.sched(i,this.gateOn&&this.on[i]&&!dr),bt=N/SR,V=this.pv[i],P=k=>this.P(i,k);
   const rate=P('rate');V.lp+=rate*bt;if(V.lp>=1){V.lp-=Math.floor(V.lp);V.r0=V.r1;V.r1=Math.random()*2-1}this.wave(i,V,rate,bt);
   const depth=P('depth'),m=V.m*depth*(1-cl((rate-15)/15,0,1));
-  if(!hits.length&&!ns.some(o=>o.on))return 0;
-  const a=this.pa,b=this.pb,res=P('res');a.fill(0);b.fill(0);let s0=0;
+  const a=this.pa,b=this.pb,res=P('res'),acid=Math.round(this.T(i,'kind'))===AK;
+  if(acid){if(!hits.length&&this.av[i].amp<1e-5&&!ns.some(o=>o.on))return 0;a.fill(0);b.fill(0);this.acid(i,hits,a,b,m);for(const o of ns)if(o.on)this.render(o,a,b,0,res)}
+  else{if(!hits.length&&!ns.some(o=>o.on))return 0;
+  a.fill(0);b.fill(0);let s0=0;
   /* each new note starts on its own sample: everything rings up to it, then it takes a free slot or the oldest */
   for(const [lp,v,at] of hits){for(const o of ns)if(o.on)this.render(o,a,b,s0,res,at,1);s0=at;const o=ns.find(x=>!x.on)||ns.reduce((p,q)=>q.age>p.age?q:p);this.pluck(o,i,lp,v,m)}
-  for(const o of ns)if(o.on)this.render(o,a,b,s0,res);
+  for(const o of ns)if(o.on)this.render(o,a,b,s0,res)}
   /* then the voice as a whole: ring from its neighbor, fold, drive, the body, level and pan */
   const nb=P('nb'),Nb=this.out[(i+7)%8],fo=P('fold'),fg=1+fo*6,dv=P('drive'),dg=1+dv*dv*14,dn=1/Math.pow(dg,.65),out=this.out[i],dc=this.dc[i];
   const body=P('body'),wet=Math.min(1,body*6),z=this.bz[i];let c1=0,c2=0,c3=0,e1=0,e2=0,e3=0;
