@@ -1,5 +1,7 @@
-/* LCAcid sound engine. VI / GI (parameter indexes) are injected above this code.
-   Eight voices on one shared clock, run as one AudioWorklet. A voice is either a Pluck or a Drone.
+/* LCAcid sound engine. VI / GI (parameter indexes) and TPL (the drum grooves) are injected above this code.
+   Eight voices on one shared clock, run as one AudioWorklet. A voice is either a Pluck or a Drone, and a pluck voice
+   whose Instrument is a drum plays that drum (see drums below) on its pattern instead: a Euclidean rhythm, or one of
+   the grooves, whose steps Change swaps as the loop plays.
    A pluck voice runs its own generative pattern: a Euclidean rhythm thinned by Chance and broken up by
    Ratchet, Swing and Drift, playing notes from the shared scale chosen by Shape from a loop of random
    values that Change slowly rewrites, pulled toward the chord of the scene's progression. Every pattern choice is a hash of the voice's seed and the step
@@ -36,7 +38,7 @@ const hs=(s,i,n,k)=>{let x=Math.imul(s+0x9e3779b9|0,0x85ebca6b)^Math.imul(i+1,0x
 /* Euclidean rhythm: spreads h hits as evenly as possible over n steps, starting r steps in */
 const euc=(p,n,h,r)=>h>0&&(((p+r)%n)*h)%n<h;
 /* purposes for hs, so each kind of choice draws from its own stream */
-const H_MUT=1,H_NEW=2,H_CH=3,H_VEL=4,H_DRIFT=5,H_RAT=6,H_RATN=7,H_FREE=8,H_INIT=9,H_MORPH=10,H_MOVE=11,H_FAV=12,H_FAV2=13;
+const H_MUT=1,H_NEW=2,H_CH=3,H_VEL=4,H_DRIFT=5,H_RAT=6,H_RATN=7,H_FREE=8,H_INIT=9,H_MORPH=10,H_MOVE=11,H_FAV=12,H_FAV2=13,H_FILL=14;
 /* pattern pads, as bits of pp */
 const PP_FILL=1,PP_STRUM=2,PP_HALF=4,PP_DOUBLE=8,PP_DROP=16,PP_HOLD=32,PP_CASC=64,PP_OCT=128;
 /* Octave up's intervals as log2 of the frequency ratio; Strum's repeats and Cascade's steps in beats (0 is once, -1 a bar) */
@@ -45,7 +47,46 @@ const OUP=[7/12,1,19/12,2],SREP=[0,-1,2,1,.5],CSTEP=[.5,1/3,.25,1/6,.125];
 const TR=[1,6.27,17.55],TD=[1,.22,.07];
 /* sixty decibels down in t seconds, per sample */
 const fall=t=>Math.pow(10,-3/(Math.max(.002,t)*SR));
-const newNote=()=>({on:0,age:0,vel:0,f:0,wS:0,wT:0,wG:0,wA:0,wB:0,gl:1,gr:1,
+/* ---- drums: a voice whose Instrument is a drum plays one of these instead of a pluck. Like the analog machines,
+   every drum is built from the same few parts: a body tone that falls in pitch, a second tone, noise through a
+   filter (in bursts for a clap), six square waves through a filter for metal, and a click. A machine is a set of
+   values for those parts, and the Sound knob blends the values of five of them (808, 909, 606, 707 and Crushed),
+   so a kick can sit anywhere between an 808 and a 909. Times are how long each part takes to fall 60 dB ---- */
+const DK=['','kick','snare','clap','ch','oh','tom','rim','bell'];
+/* the 808's six square oscillators for cymbals and hats, and its two for the cowbell */
+const METAL=[205.3,304.4,369.6,522.7,540,800],BELL=[540,800];
+/* parts, by name: f0 start pitch and f1 end pitch (Hz), ps pitch fall (s), ta body time, aa body level, fb second tone (Hz), tb its time,
+   ab its level, nf noise filter (Hz), nq its q, nh how much of it is high-pass rather than band-pass, tn noise time, an noise level,
+   nb clap bursts, mf metal filter (Hz), mq its q, mh high-pass share, ms metal pitch, tm metal time, am metal level, ac click level,
+   cf click brightness, sat drive, cr crush. Pitches and filters blend on a log scale */
+const DPK=['f0','f1','ps','ta','aa','fb','tb','ab','nf','nq','nh','tn','an','nb','mf','mq','mh','ms','tm','am','ac','cf','sat','cr'],DLOG=new Set(['f0','f1','fb','nf','mf','ms']);
+const DZ={f0:100,f1:100,ps:.01,ta:.1,aa:0,fb:200,tb:.1,ab:0,nf:3000,nq:.7,nh:0,tn:.1,an:0,nb:0,mf:8000,mq:.8,mh:.6,ms:1,tm:.1,am:0,ac:0,cf:.5,sat:0,cr:0};
+const dm=(...a)=>{const r=a.map(o=>({...DZ,...o}));r.push({...r[1],sat:r[1].sat+.25,cr:1});return r};
+const DM={
+ kick:dm({f0:160,f1:49,ps:.02,ta:1.3,aa:1,ac:.12,cf:.2,sat:.05},{f0:320,f1:53,ps:.028,ta:.65,aa:1,an:.1,nf:3000,nh:1,tn:.03,ac:.55,cf:.65,sat:.35},
+  {f0:210,f1:62,ps:.014,ta:.35,aa:1,ac:.25,cf:.4,sat:.1},{f0:230,f1:56,ps:.022,ta:.5,aa:1,ac:.45,cf:.5,sat:.2}),
+ snare:dm({f0:238,f1:238,ta:.18,aa:.55,fb:476,tb:.1,ab:.35,nf:6000,nq:.6,nh:.7,tn:.22,an:.55,ac:.1},
+  {f0:270,f1:190,ps:.02,ta:.15,aa:.6,fb:340,tb:.1,ab:.3,nf:5000,nq:.5,nh:.9,tn:.3,an:.75,ac:.3,cf:.5,sat:.2},
+  {f0:330,f1:310,ta:.08,aa:.4,fb:640,tb:.06,ab:.25,nf:8000,nq:.6,nh:.8,tn:.14,an:.75,ac:.15},
+  {f0:225,f1:200,ps:.015,ta:.14,aa:.5,fb:420,tb:.08,ab:.3,nf:7000,nq:.5,nh:.8,tn:.25,an:.7,ac:.3,sat:.1}),
+ clap:dm({nf:1100,nq:2.2,tn:.35,an:1.3,nb:4},{nf:1300,nq:1.6,nh:.1,tn:.45,an:1.3,nb:4,sat:.15},{nf:1500,nq:2,nh:.2,tn:.25,an:1.2,nb:3},{nf:1200,nq:1.8,nh:.1,tn:.5,an:1.3,nb:3}),
+ ch:dm({mf:8000,ms:1,tm:.07,am:.9,nf:9000,nh:1,tn:.05,an:.3},{mf:9000,ms:1.35,tm:.09,am:.5,nf:8000,nq:.6,nh:1,tn:.08,an:.9},
+  {mf:9500,ms:1.15,tm:.05,am:.9,nf:10000,nh:1,tn:.04,an:.25},{mf:10000,ms:1.5,tm:.08,am:.4,nf:9000,nh:1,tn:.07,an:1}),
+ oh:dm({mf:8000,ms:1,tm:.5,am:.8,nf:9000,nh:1,tn:.35,an:.3},{mf:9000,ms:1.35,tm:.7,am:.45,nf:8000,nq:.6,nh:1,tn:.6,an:.85},
+  {mf:9500,ms:1.15,tm:.3,am:.8,nf:10000,nh:1,tn:.25,an:.25},{mf:10000,ms:1.5,tm:.6,am:.35,nf:9000,nh:1,tn:.5,an:.95}),
+ tom:dm({f0:150,f1:110,ps:.12,ta:.6,aa:1,nf:2000,nq:.5,tn:.05,an:.05},{f0:220,f1:120,ps:.06,ta:.45,aa:1,nf:3000,nq:.5,nh:.5,tn:.1,an:.15,ac:.2},
+  {f0:180,f1:140,ps:.05,ta:.3,aa:.9},{f0:190,f1:125,ps:.07,ta:.4,aa:1,ac:.2}),
+ rim:dm({f0:1700,f1:1650,ps:.005,ta:.04,aa:.6,fb:460,tb:.03,ab:.5,ac:.4,cf:.3},{f0:1100,f1:1000,ps:.005,ta:.03,aa:.5,fb:520,tb:.025,ab:.4,nf:4000,nq:1,nh:.5,tn:.02,an:.4,ac:.5},
+  {f0:1900,f1:1850,ps:.005,ta:.035,aa:.6,fb:500,tb:.03,ab:.45,ac:.4,cf:.35},{f0:1300,f1:1250,ps:.005,ta:.035,aa:.55,fb:600,tb:.03,ab:.45,ac:.5}),
+ bell:dm({mf:2600,mq:2.5,mh:0,tm:.35,am:1.1},{mf:3000,mq:2.2,mh:0,ms:1.05,tm:.3,am:1.1},{mf:2800,mq:2.5,mh:0,ms:1.1,tm:.25,am:1.1},{mf:3200,mq:2,mh:0,tm:.4,am:1,nf:4000,nq:1,tn:.05,an:.1})};
+/* General MIDI drum notes, for the MIDI file */
+const GM=[0,36,38,39,42,46,45,37,56];
+/* the values of drum kind dk for machine weights w (five, any scale) */
+const dblend=(dk,w)=>{const T=DM[DK[dk]],s=w.reduce((a,b)=>a+b,0)||1,o={};
+ for(const k of DPK){let x=0;if(DLOG.has(k)){for(let j=0;j<5;j++)x+=w[j]/s*Math.log(T[j][k]);o[k]=Math.exp(x)}else{for(let j=0;j<5;j++)x+=w[j]/s*T[j][k];o[k]=x}}return o};
+/* coefficients of a state-variable filter at fc with damping k */
+const svf=(fc,q)=>{const g=Math.tan(Math.PI*Math.min(fc,SR*.45)/SR),k=1/Math.max(.3,q),a1=1/(1+g*(g+k));return[a1,g*a1,g*g*a1,k]};
+const newNote=()=>({on:0,dk:0,dd:null,age:0,vel:0,f:0,wS:0,wT:0,wG:0,wA:0,wB:0,gl:1,gr:1,
  /* string */ buf:new Float32Array(BL),w:0,n:0,a:0,ax:0,ay:0,s:.25,g:1,
  /* tine: for each mode its coefficient, its decay squared and its last two values; then the click */ tm:new Float64Array(12),tn:0,ck:0,ckk:1,ca:0,cf:.5,cz:0,
  /* glass */ gp:0,gp2:0,gm:0,gd:0,gd2:0,gmd:0,ge:0,gek:1,gi:0,gik:1,
@@ -62,7 +103,7 @@ class Acid extends AudioWorkletProcessor{
   /* per voice: drone state, pattern state, notes, the shaping filters, its stereo output and its peak */
   this.dv=R_(8).map(newDrone);
   this.pv=R_(8).map(()=>({n:0,nb:0,q:[],u:new Float32Array(MAXS),uf:new Float32Array(MAXS),seed:-1,sf:-1,m:0,lp:Math.random(),r0:0,r1:0,lz3:[1,2,20],chao:0,
-   /* for the step ring on the page: the pattern last played, the step it is on, and the step of the last note that sounded */st:8,h:0,r:0,pos:-1,lit:-1,litc:0}));
+   /* for the step ring on the page: the pattern last played, the step it is on, and the step of the last note that sounded */st:8,h:0,r:0,pos:-1,lit:-1,litc:0,mk:-1}));
   this.notes=R_(8).map(()=>R_(NP).map(newNote));this.bz=R_(8).map(()=>new Float64Array(8));this.dc=R_(8).map(()=>new Float64Array(4));
   this.out=R_(8).map(()=>new Float32Array(N));this.pk=new Float32Array(8);this.bus=new Float64Array(8);this.quiet=new Uint8Array(8);
   this.pa=new Float32Array(N);this.pb=new Float32Array(N);this.vL=new Float32Array(N);this.vR=new Float32Array(N);
@@ -108,7 +149,7 @@ class Acid extends AudioWorkletProcessor{
  rnd(){let x=this.seed;x^=x<<13;x^=x>>>17;x^=x<<5;this.seed=x>>>0;return this.seed/4294967296*2-1}
  /* ---- pluck voices ---- */
  /* starts note o on voice i: lp is its pitch as log2 of the frequency, v the velocity, m the voice's modulation now */
- pluck(o,i,lp,v,m){
+ pluck(o,i,lp,v,m){const dk=Math.round(this.T(i,'kind'));if(dk>0)return this.drum(o,i,dk,v);o.dk=0;
   const P=k=>this.P(i,k),dr=P('drift')*this.G('gdrift')*16*(Math.random()*2-1);
   const f=cl(Math.pow(2,lp+this.oupT+(P('fine')+this.bend*200+dr+m*P('mPitch')*100)/1200),FMIN,SR*.3);
   const tone=cl(P('timbre')+m*P('mTimbre')*.5,0,1),dec=Math.max(.02,P('sdec')),pick=P('pick'),h=cl(pick*.6+v*.4,0,1),q=x=>x<.002?0:x;
@@ -139,9 +180,45 @@ class Acid extends AudioWorkletProcessor{
    const cr=cl(.35+.5*pick,0,1);o.bq=Math.pow(2,2+6*(1-cr));o.bds=1+Math.round(cr*cr*14);o.bc=0;o.bh=0;o.bgt=Math.random()<.18?.06:1;o.bgs=o.bgt}
   /* Sub, a sine an octave down, and Noise, a short scrape at the start */
   const sb=P('sub'),nz=P('noise');o.sp=0;o.sd=f*.5/SR;o.se=sb>.002?sb*v*.6:0;o.sek=fall(dec);o.ne=nz>.002?nz*v*.5:0;o.nek=fall(.025+.06*(1-pick));o.nz=0}
+ /* ---- drums ---- */
+ /* starts drum kind dk as note o of voice i at velocity v (1 is an accent). Tone makes it brighter, Decay longer,
+    Pick is the snare's and clap's snap and the kick's click, Tune moves every pitch in it */
+ drum(o,i,dk,v){const P=k=>this.P(i,k),D=dblend(dk,[P('pure'),P('warm'),P('lush'),P('dark'),P('broken')]);
+  const acc=v>.95?1:0,tu=Math.pow(2,P('tune')/12),br=Math.pow(2,(P('timbre')-.45)*2)*(1+.2*acc),ds=Math.pow(P('sdec')/.6,.8)*(1+.15*acc),pk=P('pick');
+  o.on=1;o.age=0;o.vel=v;o.dk=dk;o.wS=o.wT=o.wG=o.wA=o.wB=0;o.se=o.ne=0;o.f=D.f1*tu;
+  const pn=cl((Math.random()*2-1)*P('spread'),-1,1),an=(pn+1)*Math.PI/4;o.gl=Math.cos(an)*1.414;o.gr=Math.sin(an)*1.414;
+  /* a voice plays one drum at a time, like the machines: the one before dies away quickly. A closed hat chokes every open hat */
+  for(const x of this.notes[i])if(x!==o&&x.on&&x.dk)x.dd.cut=1;
+  if(dk===4)for(let j=0;j<8;j++)for(const x of this.notes[j])if(x.on&&x.dk===5)x.dd.cut=1;
+  const g=Math.pow(v,1.4)*(1+.15*acc),d=o.dd||(o.dd={z:new Float64Array(4)});d.z.fill(0);d.cut=0;d.cg=1;
+  d.p1=0;d.p2=0;d.f0=D.f0*tu/SR;d.f1=D.f1*tu/SR;d.pe=1;d.pk=Math.exp(-1/(D.ps*SR));d.ea=D.aa*g;d.ka=fall(D.ta*ds);d.fb=D.fb*tu/SR;d.eb=D.ab*g;d.kb=fall(D.tb*ds);
+  d.an=D.an*g*(dk===2||dk===3?.4+1.2*pk:1);d.nf=svf(D.nf*br*Math.sqrt(tu),D.nq);d.nh=D.nh;d.kn=fall(D.tn*ds);d.en=1;d.nb=Math.round(D.nb);d.bs=Math.round(.0095*SR);d.kbu=fall(.012);
+  const M_=dk===8?BELL:METAL;d.am=D.am*g;d.mf=svf(D.mf*br,D.mq);d.mh=D.mh;d.km=fall(D.tm*ds);d.em=1;d.md=M_.map(x=>x*D.ms*tu/SR);d.mp=d.md.map(()=>Math.random());
+  d.ac=D.ac*g*(dk===1?2*pk:1);d.cf=cl(D.cf*br,0,1);d.ec=1;d.kc=fall(.004);d.cz=0;d.sat=D.sat;d.cr=D.cr;d.hold=0;d.hc=0}
+ /* adds drum o to L and R from sample s0 to end; returns its peak */
+ renderDrum(o,L,R,s0,end){const d=o.dd,gl=o.gl,gr=o.gr,z=d.z,md=d.md,mp=d.mp,nm=md.length;let peak=0;
+  let p1=d.p1,p2=d.p2,pe=d.pe,ea=d.ea,eb=d.eb,en=d.en,em=d.em,ec=d.ec,cz=d.cz,cg=d.cg,hold=d.hold,hc=d.hc;
+  const [na1,na2,na3,nk]=d.nf,[ma1,ma2,ma3,mk]=d.mf,f0=d.f0,f1=d.f1,pk=d.pk,ka=d.ka,kb=d.kb,fb=d.fb,kn=d.kn,km=d.km,kc=d.kc,nb=d.nb,bs=d.bs,kbu=d.kbu;
+  const an=d.an,am=d.am,ac=d.ac,cf=.1+.9*d.cf,nh=d.nh,mh=d.mh,kx=d.cut?fall(.012):1,sg=1+d.sat*4,sn_=d.sat>.01?1/th(sg):0;
+  const cr=d.cr,cq=Math.pow(2,16-11*cr),cs=1+Math.round(cr*cr*10),t0=o.age-s0;
+  for(let k=s0;k<end;k++){const a=t0+k;let y=0;
+   if(ea>1e-5){const f=f1+(f0-f1)*pe;pe*=pk;p1+=f;if(p1>=1)p1-=1;y+=sn(p1)*ea;ea*=ka}
+   if(eb>1e-5){p2+=fb;if(p2>=1)p2-=1;y+=sn(p2)*eb;eb*=kb}
+   if(an>0){/* a clap is a few quick bursts of noise, then its tail */
+    if(nb&&a<(nb-1)*bs)en=a%bs===0?1:en*kbu;else if(nb&&a===(nb-1)*bs)en=1;else en*=kn;
+    if(en>1e-5){const x=Math.random()*2-1,v3=x-z[1],v1=na1*z[0]+na2*v3,v2=z[1]+na2*z[0]+na3*v3;z[0]=2*v1-z[0];z[1]=2*v2-z[1];y+=((1-nh)*nk*v1*2.2+nh*(x-nk*v1-v2))*en*an}}
+   if(am>0&&em>1e-5){let s=0;for(let j=0;j<nm;j++){let q=mp[j]+md[j];if(q>=1)q-=1;mp[j]=q;s+=q<.5?1:-1}s/=nm;
+    const v3=s-z[3],v1=ma1*z[2]+ma2*v3,v2=z[3]+ma2*z[2]+ma3*v3;z[2]=2*v1-z[2];z[3]=2*v2-z[3];y+=((1-mh)*mk*v1*3.2+mh*(s-mk*v1-v2)*3.2)*em*am;em*=km}
+   if(ac>0&&ec>1e-4){cz+=(Math.random()*2-1-cz)*cf;y+=(a<2?.6:0)*ac+cz*ec*ac*.6;ec*=kc}
+   if(sn_)y=th(y*sg)*sn_;
+   if(cr>.02){if(++hc>=cs){hc=0;hold=Math.round(y*cq)/cq}y=hold}
+   y*=cg;cg*=kx;L[k]+=y*gl;R[k]+=y*gr;const q=y<0?-y:y;if(q>peak)peak=q}
+  d.p1=p1;d.p2=p2;d.pe=pe;d.ea=ea;d.eb=eb;d.en=en;d.em=em;d.ec=ec;d.cz=cz;d.cg=cg;d.hold=hold;d.hc=hc;
+  if(cg<1e-4||(ea<1e-5&&eb<1e-5&&(en<1e-5||!an)&&(em<1e-5||!am)&&(ec<1e-4||!ac)))peak=0;return peak}
  /* adds note o to L and R from sample s0 to s1. A note being stolen (steal) keeps its slot for the new note */
  render(o,L,R,s0,res,s1=N,steal=0){
   const end=s1;if(end<=s0)return;let peak=0;const gl=o.gl,gr=o.gr;
+  if(o.dk){peak=this.renderDrum(o,L,R,s0,end);o.age+=end-s0;if(!steal&&o.age>SR*.02&&peak<2e-5)o.on=0;return}
   if(o.wS){let w=o.w,ax=o.ax,ay=o.ay;const B=o.buf,n=o.n,s=o.s,a=o.a,g=o.g,wl=o.wS*gl,wr=o.wS*gr;
    for(let k=s0;k<end;k++){const x0=B[(w-n)&BM],x1=B[(w-n-1)&BM],y=(1-s)*x0+s*x1,z=a*y+ax-a*ay;ax=y;ay=z;const v=z*g;B[w&BM]=v;w++;L[k]+=v*wl;R[k]+=v*wr;const q=v<0?-v:v;if(q>peak)peak=q}
    o.w=w;o.ax=ax;o.ay=ay}
@@ -188,7 +265,16 @@ class Acid extends AudioWorkletProcessor{
  pat(i,v,f){const t=f?this.tf:this.tg,o=i*NV,q=k=>t[o+VI[k]],st=cl(Math.round(q('steps')),1,MAXS);let h=Math.min(st,Math.round(q('hits')));
   /* Fill adds hits until, at the top, every step is one */
   const fa=this.pp&PP_FILL?this.G('xfill'):0;if(fa>0)h=Math.round(h+(st-h)*fa);
-  return{len:q('grid')*this.tm,st,h,r:Math.round(q('rot'))%st,s:Math.round(q('seed')),sh:Math.round(q('nshape')),span:q('span'),u:f?v.uf:v.u,fa}}
+  /* a Groove other than Euclid replaces Steps and Hits with one of the grooves the page sends (TPL) */
+  const tp=Math.round(q('tmpl'))>0&&TPL[Math.round(q('tmpl'))],ts=tp?tp.length:st;
+  return{len:q('grid')*this.tm,st:ts,h:tp?[...tp].filter(c=>c!=='.').length:h,r:Math.round(q('rot'))%ts,s:Math.round(q('seed')),sh:Math.round(q('nshape')),span:q('span'),u:f?v.uf:v.u,fa,tp}}
+ /* the length of voice i's loop in settings t, for Change to know which step it is rewriting */
+ nst(i,t){const o=i*NV,g=Math.round(t[o+VI.tmpl]);return g>0&&TPL[g]?TPL[g].length:cl(Math.round(t[o+VI.steps]),1,MAXS)}
+ /* a groove's step pos: 0 rests, else the velocity. X is an accent, x a hit and g a ghost note. Change makes some steps
+    swap, a hit dropping out or a rest becoming a ghost note, and goes on rewriting which ones as the loop plays.
+    Accents never swap. Fill (fi) turns rests into ghost notes */
+ tstep(p,pos,chg,fi){const c=p.tp[(pos+p.r)%p.st];if(c==='X')return 1;const sw=p.u[pos]<chg*.4;
+  if(c==='.')return sw||fi?.45:0;return sw?0:c==='x'?.78:.45}
  /* voice i's note for pattern step pos with settings p: the Shape walks through the hits of the loop, each taking
     its next note from the random value stored at its step. Returns a scale step from the voice's note */
  note(i,p,pos,sl,cm){const sh=p.sh,cnt=cl(1+Math.round(p.span*3*sl),1,SW),mid=(cnt-1)>>1,u=p.u,n=p.st,h=p.h,r=p.r;
@@ -225,11 +311,12 @@ class Acid extends AudioWorkletProcessor{
   for(let guard=0;v.nb<b1&&guard<64;guard++){const B=v.nb,n=v.n,f=mo&&hs(0x2545f491,i,n,H_MORPH)>=this.mp,p=this.pat(i,v,f),s=p.s,len=p.len,pos=n%p.st;
    const dur=len>0?len:.5*this.tm*(.3+1.4*hs(s,i,n,H_FREE)),chg=this.pp&PP_HOLD?0:this.P(i,'change');v.st=p.st;v.h=p.h;v.r=p.r;v.pos=pos;
    /* Change: each time the loop passes a step, it may draw that step a new random value (in both loops during a morph) */
-   if(hs(sT,i,n,H_MUT)<chg)v.u[n%cl(Math.round(this.T(i,'steps')),1,MAXS)]=hs(sT,i,n,H_NEW);
-   if(mo&&hs(v.sf,i,n,H_MUT)<chg)v.uf[n%cl(Math.round(this.tf[i*NV+VI.steps]),1,MAXS)]=hs(v.sf,i,n,H_NEW);
-   if(euc(pos,p.st,p.h,p.r)&&hs(s,i,n,H_CH)<Math.max(this.P(i,'chance'),p.fa)){
+   if(hs(sT,i,n,H_MUT)<chg)v.u[n%this.nst(i,this.tg)]=hs(sT,i,n,H_NEW);
+   if(mo&&hs(v.sf,i,n,H_MUT)<chg)v.uf[n%this.nst(i,this.tf)]=hs(v.sf,i,n,H_NEW);
+   let tv=-1;if(p.tp){tv=this.tstep(p,pos,chg,p.fa>0&&hs(s,i,n,H_FILL)<p.fa);let mk=0;for(let k=0;k<p.st;k++)if(this.tstep(p,k,chg,0))mk|=1<<k;v.mk=mk}else v.mk=-1;
+   if((p.tp?tv>0:euc(pos,p.st,p.h,p.r))&&(tv>=1||hs(s,i,n,H_CH)<Math.max(this.P(i,'chance'),p.fa))){
     const lp=this.pitchOf(i,f&&this.Hf?this.Hf:this.H,p,pos,n,B),drift=cl(this.P(i,'tdrift'),0,1),onBeat=Math.abs(B-this.org-Math.round(B-this.org))<1e-6;
-    let vel=cl((pos===0?1:onBeat?.82:.66)+(hs(s,i,n,H_VEL)-.5)*.3*drift,.2,1);
+    let vel=tv>=1?1:cl((tv>0?tv:pos===0?1:onBeat?.82:.66)+(hs(s,i,n,H_VEL)-.5)*.3*drift,.2,tv>0?.94:1);
     /* Swing pushes every second grid step late; Drift adds a small random delay */
     let t=B;if(len>0&&Math.round((B-this.org)/len)%2===1)t+=cl(this.P(i,'swing'),0,1)*len*.5;
     t+=hs(s,i,n,H_DRIFT)*drift*dur*.3;
@@ -237,7 +324,7 @@ class Acid extends AudioWorkletProcessor{
     const rn=hs(s,i,n,H_RAT)<Math.max(this.P(i,'ratch'),p.fa*this.G('xfrat'))?2+Math.floor(hs(s,i,n,H_RATN)*3):1;
     for(let j=0;j<rn;j++)v.q.push({b:t+j*dur/rn,f:lp,v:vel*Math.pow(.8,j),p:pos,d:dur/rn})}
    v.n=n+1;v.nb=len>0?this.org+(Math.floor((B-this.org)/len+1e-6)+1)*len:B+dur}
-  const out=[];if(v.q.length){const keep=[];for(const e of v.q){if(e.b<b1){if(play){out.push([e.f,e.v,cl(Math.round((e.b-b0)/this.bps*SR),0,N-1)]);v.lit=e.p??-1;v.litc++;const L=this.mlog;if(L)L.n.push([i,Math.max(0,e.b-L.b0),this.midiOf(e.f),e.v,e.d||.25])}}else keep.push(e)}v.q=keep}
+  const dk=Math.round(this.T(i,'kind')),out=[];if(v.q.length){const keep=[];for(const e of v.q){if(e.b<b1){if(play){out.push([e.f,e.v,cl(Math.round((e.b-b0)/this.bps*SR),0,N-1)]);v.lit=e.p??-1;v.litc++;const L=this.mlog;if(L)L.n.push([i,Math.max(0,e.b-L.b0),dk>0?GM[dk]:this.midiOf(e.f),e.v,e.d||.25])}}else keep.push(e)}v.q=keep}
   return out.sort((a,b)=>a[2]-b[2])}
  /* the voice's slow modulation, shared by both voice types: moves V.m toward the chosen shape at phase V.lp */
  wave(i,V,rate,bt){const lp=V.lp,h=(1-Math.cos(Math.PI*lp))/2,sh=this.P(i,'shape')*5,a=Math.min(4,sh|0),fr=sh-a;
@@ -500,7 +587,7 @@ class Acid extends AudioWorkletProcessor{
    if(this.rp*2>=REC){const b=this.rec,s=this.sr_&&this.sr_.map((x,i)=>this.su[i]?x:null);this.newRec();this.port.postMessage({chunk:b,stems:s},[b.buffer,...(s||[]).filter(Boolean).map(x=>x.buffer)])}}
   /* the page's meters, morphs and journey all run on this message */
   if(++this.cnt%12===0)this.port.postMessage({m:Array.from(this.pk),env:this.dv.map(v=>v.env),gate:this.gate,ch:this.H?this.H.slot[this.chordAt(this.H,this.beat).k]:-1,beat:this.beat,org:this.org,bps:this.bps,t:currentTime+N/SR,
-   rg:this.pv.flatMap(v=>[v.st,v.h,v.r,v.pos,v.lit,v.litc])});
+   rg:this.pv.flatMap(v=>[v.st,v.h,v.r,v.pos,v.lit,v.litc,v.mk])});
   return true}
 }
 registerProcessor('lcacid',Acid);

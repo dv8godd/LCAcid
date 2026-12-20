@@ -52,8 +52,8 @@ Launch Control XL mk2/mk3 as in the siblings. Launchpad Pro for step editing, pa
 
 ## Milestones
 
-1. **Fork.** Copy LCRain into LCAcid and rename it, with the shell working on the old engine. *(this branch)*
-2. **Drums.** 808 and 909 drum models with template and Euclidean patterns; one starter scene.
+1. **Fork.** Copy LCRain into LCAcid and rename it, with the shell working on the old engine. *(done)*
+2. **Drums.** 808 and 909 drum models with template and Euclidean patterns; one starter scene. First-pass 606, 707 and Crushed values come along, since the Sound knob blends five machines.
 3. **Acid.** The 303 voice, its pattern generator, hand editing, MIDI recording and distortion.
 4. **More machines.** 606, 626, 707/727, LinnDrum and Crushed; swing, accents, fills and phrases.
 5. **Stab voice.** Chord stabs following the progression; second-303 option.
