@@ -57,7 +57,7 @@ Launch Control XL mk2/mk3 as in the siblings. Launchpad Pro mk3 (in Programmer m
 3. **Acid.** 3a: the 303 voice, its pattern generator and distortion *(done)*. 3b: hand editing and MIDI step recording of patterns, on screen. Launchpad Pro step editing comes with milestone 6. *(done)*
 4. **More machines.** 606, 626, 707/727, LinnDrum and Crushed; swing, accents, fills and phrases. Adds conga, clave, shaker, crash and ride, and a New Beat starter scene. *(done)*
 5. **Stab voice.** Chord stabs that play on each chord change of the progression; a second 303 is any other voice set to Acid. *(done)* A stab rhythm of its own may come later.
-6. **Perform, pages and controllers.** 6a: Launchpad Pro mk3 support; the Launch Control follows the acid, drum and stab rows *(done)*. 6b: Arrange (a build knob per scene, and Journeys that cut on the bar). 6c: new Perform pads.
+6. **Perform, pages and controllers.** 6a: Launchpad Pro mk3 support; the Launch Control follows the acid, drum and stab rows *(done)*. 6b: Arrange (a build knob per scene, and Journeys that cut on the bar). *(done)* 6c: new Perform pads.
 7. **Scenes.** Two sets of 16 scenes across the target genres.
 8. **Guide and README.** Guide pages and demos, screenshots, README.
 

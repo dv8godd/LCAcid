@@ -368,6 +368,12 @@ class Acid extends AudioWorkletProcessor{
     or the last two with Fills above half. Whether it fills this time is the seed's choice, more often the higher Fills is */
  fillAt(i,p,B,s){const f=this.P(i,'fills');if(f<.01||p.ac)return 0;const H=this.H,mt=H?H.meter:4,ph=Math.round(this.G('phrase')),bb=(B-this.org)/mt,bar=Math.floor(bb+1e-6);
   if((bar+1)%ph||(bb-bar)*mt<mt-(f>.5?2:1)-1e-6)return 0;return hs(s,i,Math.floor(bar/ph),H_PHR)<f*1.3?.35+.65*f:0}
+ /* Arrange: a scene builds up over its first phrases after it starts, the kick from the start, then hats and shakers,
+    then the other drums, and the acid lines and stabs last. From 0.7 up, every fourth phrase once it has built is a
+    break, with the kick, snares, claps, toms and rims out. Returns whether voice i plays now */
+ arrOn(i){const a=this.G('arr');if(a<.05)return 1;const mt=this.H?this.H.meter:4,ph=Math.max(1,Math.round(this.G('phrase')))*mt,p=Math.floor((this.beat-this.org)/ph+1e-6);if(p<0)return 1;
+  const E=Math.max(1,Math.round(a*4)),dk=Math.round(this.T(i,'kind')),pr=dk===1?0:dk===4||dk===5||dk===12?1:dk===AK||dk===SK?3:2;
+  if(p<Math.round(pr/3*E))return 0;return a>=.7&&p>=E&&(p-E)%4===3&&(dk===1||dk===2||dk===3||dk===6||dk===7)?0:1}
  /* the length of voice i's loop in settings t, for Change to know which step it is rewriting */
  nst(i,t){const o=i*NV,g=Math.round(t[o+VI.tmpl]);return g>0&&TPL[g]?TPL[g].length:cl(Math.round(t[o+VI.steps]),1,MAXS)}
  /* a groove's step pos: 0 rests, else the velocity. X is an accent, x a hit and g a ghost note. Change makes some steps
@@ -455,7 +461,7 @@ class Acid extends AudioWorkletProcessor{
   const W=j=>j===0?Math.sin(2*Math.PI*lp):j===1?1-4*Math.abs(((lp+.25)%1)-.5):j===2?2*lp-1:j===3?V.r0+(V.r1-V.r0)*h:j===4?V.r1:V.chao;
   V.m+=(W(a)*(1-fr)+W(a+1)*fr-V.m)*(1-Math.exp(-bt/.03))}
  /* plays the pluck side of voice i into vL and vR; returns whether anything sounded */
- plucks(i,dr){const ns=this.notes[i],hits=this.sched(i,this.gateOn&&this.on[i]&&!dr),bt=N/SR,V=this.pv[i],P=k=>this.P(i,k);
+ plucks(i,dr){const ns=this.notes[i],hits=this.sched(i,this.gateOn&&this.on[i]&&!dr&&this.arrOn(i)),bt=N/SR,V=this.pv[i],P=k=>this.P(i,k);
   const rate=P('rate');V.lp+=rate*bt;if(V.lp>=1){V.lp-=Math.floor(V.lp);V.r0=V.r1;V.r1=Math.random()*2-1}this.wave(i,V,rate,bt);
   const depth=P('depth'),m=V.m*depth*(1-cl((rate-15)/15,0,1));
   const a=this.pa,b=this.pb,res=P('res'),acid=Math.round(this.T(i,'kind'))===AK,stab=Math.round(this.T(i,'kind'))===SK;
