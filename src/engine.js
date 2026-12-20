@@ -227,10 +227,12 @@ class Acid extends AudioWorkletProcessor{
     accent circuit they come from. A note that slides keeps the gate open and glides into the next note's pitch
     instead of starting again. Drive, after this, is the distortion pedal ---- */
  acid(i,hits,a,b,m){const V=this.av[i],P=k=>this.P(i,k),y=V.y,tu=P('tune')/12+(P('fine')+this.bend*200)/1200+this.oupT;
-  const sq=this.sq,wv=cl(P('character'),0,1),cut=P('cut')*Math.pow(2,sq*this.G('xsq')*2.5),res=cl(P('res')+sq*this.G('xsqr')*.45,0,.97),em=P('envm')+sq*this.G('xsq')*.4,dec=Math.max(.05,P('sdec'))*(1+sq*.6),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
-  const kd=fall(dec),kda=fall(Math.min(dec,.22)),kg=1-Math.exp(-1/(.05*SR)),ka=1-Math.exp(-1/(.003*SR)),kr=Math.exp(-1/(.01*SR)),kas=Math.exp(-1/(.25*SR)),kq=res*4.1,comp=1+res*1.3;
+  const sq=this.sq,wv=cl(P('character'),0,1),cut=P('cut')*Math.pow(2,sq*this.G('xsq')*2.5),res=P('res')*.68,sqz=cl(P('sqz')+sq*this.G('xsqr')*.6,0,1),em=P('envm')+sq*this.G('xsq')*.4,dec=Math.max(.05,P('sdec'))*(1+sq*.6),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
+  /* two resonances: Resonance is a steady peak that never quite rings on its own, and Squelch is resonance that rides the
+     filter envelope and the accents, the 303's wow, so it peaks as each note opens and is gone once the filter closes */
+  const kd=fall(dec),kda=fall(Math.min(dec,.22)),kg=1-Math.exp(-1/(.05*SR)),ka=1-Math.exp(-1/(.003*SR)),kr=Math.exp(-1/(.01*SR)),kas=Math.exp(-1/(.25*SR));
   const drv=P('drive'),og=1+drv*7,ogn=1/th(og),fg=1.15*(1+drv*2.2),pg=1+drv*drv*30,th3=th(.3),kt=1-Math.exp(-2*Math.PI*(5000+(1-drv)*6000)/SR);
-  let hi=0,g=V.g,c=V.c;
+  let hi=0,g=V.g,c=V.c,kq=V.kq||0,comp=V.cmp||1;
   for(let k=0;k<N;k++){
    while(hi<hits.length&&hits[hi][2]<=k){const h=hits[hi++],acc=h[1]>.95?1:0,glide=V.tie&&V.gate>0;V.tlf=h[0];if(!glide){V.lf=h[0];V.fe=1;V.kf=acc?kda:kd}
     V.acc=acc;if(acc)V.ae=Math.min(1.8,V.ae*.6+1);V.gate=h[4];V.tie=h[3];V.sl=glide?1:0}
@@ -241,7 +243,8 @@ class Acid extends AudioWorkletProcessor{
      through the distortion instead of the distortion sitting on top of it */
     const d2=dt*1.004;let p2=V.ph2+d2;if(p2>=1)p2-=1;V.ph2=p2;osc+=drv*.6*(2*p2-1-blep(p2,d2));osc=th(osc*og)*ogn}
    if(V.gate>0){V.gate--;V.amp+=(1-V.amp)*ka}else V.amp*=kr;
-   if(((c++)&7)===0){const fc=cl(cut*mc*Math.pow(2,(em+acA*V.acc*.5)*V.fe*5+acA*V.acc*V.ae*1.6),25,SR*.33);g=1-Math.exp(-2*Math.PI*fc/SR)}
+   if(((c++)&7)===0){const fc=cl(cut*mc*Math.pow(2,(em+acA*V.acc*.5)*V.fe*5+acA*V.acc*V.ae*1.6),25,SR*.33);g=1-Math.exp(-2*Math.PI*fc/SR);
+    const rq=Math.min(.97,res+sqz*Math.min(1,.15+.85*V.fe+.5*acA*V.acc*V.ae));kq=rq*4.1;comp=1+rq*1.3}
    V.fe*=V.kf;V.ae*=kas;
    /* the ladder, driven: every stage saturates, more so with Drive, so the filter itself growls */
    const x=th((osc-kq*y[3])*fg);if(drv>.001){const s0=th(y[0]),s1=th(y[1]),s2=th(y[2]);y[0]+=g*(x-s0);y[1]+=g*(s0-s1);y[2]+=g*(s1-s2);y[3]+=g*(s2-th(y[3]))}
@@ -250,7 +253,7 @@ class Acid extends AudioWorkletProcessor{
    if(drv>.001){/* and after it, a full-band overdrive with a lopsided clip, its top rolled off, so the body stays and the mids grind */
     const cl_=(th(o*pg+.3)-th3)*.8;V.t1+=(cl_-V.t1)*kt;V.t2+=(V.t1-V.t2)*kt;o=o*(1-.6*drv)+V.t2*drv}
    a[k]+=o;b[k]+=o}
-  V.g=g;V.c=c}
+  V.g=g;V.c=c;V.kq=kq;V.cmp=comp}
  /* ---- chord stab ---- */
  /* a chord stab, as voice i plays it: each hit sets a new chord (h[5]). Sound sweeps four stabs: a detuned saw stack (house and
     rave), a hollow square, a drawbar organ (the M1 house organ) and an orchestra hit, the New Beat favorite: octave-stacked
