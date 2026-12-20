@@ -59,7 +59,7 @@ Launch Control XL mk2/mk3 as in the siblings. Launchpad Pro mk3 (in Programmer m
 5. **Stab voice.** Chord stabs that play on each chord change of the progression; a second 303 is any other voice set to Acid. *(done)* A stab rhythm of its own may come later.
 6. **Perform, pages and controllers.** 6a: Launchpad Pro mk3 support; the Launch Control follows the acid, drum and stab rows *(done)*. 6b: Arrange (a build knob per scene, and Journeys that cut on the bar). *(done)* 6c: new Perform pads, Squelch and Break in place of Strum and Cascade. *(done)*
 7. **Scenes.** Two sets of eight scenes, 16 in all, across the target genres: Starter (New Beat and acid) and Experimental (Chicago, acid trance, EBM, electro, rave, Goa, drone and Euclidean). *(done)*
-8. **Guide and README.** Guide pages and demos, screenshots, README.
+8. **Guide and README.** Guide pages and demos, screenshots, README. *(done)*
 
 ## Still open
 

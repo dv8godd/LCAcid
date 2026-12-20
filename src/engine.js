@@ -132,7 +132,7 @@ class Acid extends AudioWorkletProcessor{
      last note slides into the next, and the filter's four stages */
   this.av=R_(8).map(()=>({ph:0,lf:0,tlf:0,gate:0,amp:0,fe:0,ae:0,acc:0,tie:0,kf:1,sl:0,y:new Float64Array(4),g:0,c:0}));
   /* each stab voice's chord: up to 6 notes, each two detuned oscillators (L and R), and its own filter per side */
-  this.sv=R_(8).map(()=>({n:0,lf:new Float64Array(6),gn:new Float64Array(6),ph:new Float64Array(24),amp:0,att:0,vel:0,gate:0,fe:0,acc:0,yL:new Float64Array(4),yR:new Float64Array(4),g:0,c:0}));
+  this.sv=R_(8).map(()=>({n:0,lf:new Float64Array(6),gn:new Float64Array(6),ph:new Float64Array(24),amp:0,att:0,vel:0,gate:0,fe:0,ne:0,pe:0,acc:0,yL:new Float64Array(4),yR:new Float64Array(4),g:0,c:0}));
   this.notes=R_(8).map(()=>R_(NP).map(newNote));this.bz=R_(8).map(()=>new Float64Array(8));this.dc=R_(8).map(()=>new Float64Array(4));
   this.out=R_(8).map(()=>new Float32Array(N));this.pk=new Float32Array(8);this.bus=new Float64Array(8);this.quiet=new Uint8Array(8);
   this.pa=new Float32Array(N);this.pb=new Float32Array(N);this.vL=new Float32Array(N);this.vR=new Float32Array(N);
@@ -243,31 +243,36 @@ class Acid extends AudioWorkletProcessor{
    const o=y[3]*comp*V.amp*(.62+.45*acA*V.acc)*.95;a[k]+=o;b[k]+=o}
   V.g=g;V.c=c}
  /* ---- chord stab ---- */
- /* a chord stab, as voice i plays it: each hit sets a new chord (h[5]) that sounds until the next. Wave blends a detuned saw stack,
-    a square and a drawbar organ; each note's two oscillators go one to each side, Detune apart. A 4-pole filter per side with
-    its own envelope (Env mod) gives the stab its snap; Decay sets how long the chord rings, and the gate ends it early */
+ /* a chord stab, as voice i plays it: each hit sets a new chord (h[5]). Sound sweeps four stabs: a detuned saw stack (house and
+    rave), a hollow square, a drawbar organ (the M1 house organ) and an orchestra hit, the New Beat favorite: octave-stacked
+    brass with a burst of noise and a pitch that falls into the note. Each note has two oscillators a side, Detune apart. The
+    chord is struck, never held: it dies away over Decay, and the gate cuts it at the next chord. A 4-pole filter per side snaps
+    shut with Env mod, then Drive saturates the lot, so it sits up front with the acid lines */
  stab(i,hits,a,b,m){const V=this.sv[i],P=k=>this.P(i,k),tu=P('tune')/12+(P('fine')+this.bend*200)/1200+this.oupT;
-  const wv=cl(P('character'),0,1)*2,w0=Math.max(0,1-wv),w1=1-Math.abs(wv-1),w2=Math.max(0,wv-1),dtn=P('detune')/1200,sub=P('sub');
+  const wv=cl(P('character'),0,1)*3,w0=Math.max(0,1-wv),w1=Math.max(0,1-Math.abs(wv-1)),w2=Math.max(0,1-Math.abs(wv-2)),w3=Math.max(0,wv-2),dtn=P('detune')/1200,sub=P('sub'),drv=P('drive');
   const sq=this.sq,cut=P('cut')*Math.pow(2,sq*this.G('xsq')*2),res=cl(P('res')+sq*this.G('xsqr')*.35,0,.95),em=P('envm')+sq*this.G('xsq')*.3,dec=Math.max(.04,P('sdec')),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
-  const kd=fall(dec),kf=fall(Math.min(dec,.18)*.8),ka=1-Math.exp(-1/(.002*SR)),kr=Math.exp(-1/(.03*SR)),kq=res*3.6,comp=1+res*1.2,yL=V.yL,yR=V.yR,ph=V.ph;
+  const kd=fall(dec),kf=fall(Math.max(.1,Math.min(dec,.4)*.6)),kn=fall(.09),kp=fall(.06),ka=1-Math.exp(-1/(.0008*SR)),kr=Math.exp(-1/(.012*SR)),kq=res*3.6,comp=1+res*1.2,yL=V.yL,yR=V.yR,ph=V.ph,dg=1+drv*6,dn=1/th(dg);
   let hi=0,g=V.g,c=V.c;
   for(let k=0;k<N;k++){
    while(hi<hits.length&&hits[hi][2]<=k){const h=hits[hi++],ch=h[5]||[h[0]],n=Math.min(6,ch.length+(sub>.01?1:0));V.n=n;
-    for(let j=0;j<n;j++){const j2=j-(sub>.01?1:0);V.lf[j]=j2<0?ch[0]-1:ch[j2];V.gn[j]=j2<0?sub:1}
-    V.acc=h[1]>.95?1:0;V.vel=h[1];V.fe=1;V.gate=h[4];V.att=1}
+    for(let j=0;j<n;j++){const j2=j-(sub>.01?1:0);V.lf[j]=j2<0?ch[0]-1:ch[j2];V.gn[j]=j2<0?sub*1.3:1}
+    V.acc=h[1]>.95?1:0;V.vel=h[1];V.fe=1;V.ne=1;V.pe=1;V.gate=h[4];V.att=1}
    if(V.att){V.amp+=(1-V.amp)*ka;if(V.amp>.98)V.att=0}else V.amp*=V.gate>0?kd:kr;if(V.gate>0)V.gate--;
    if(V.amp<1e-6&&!V.att)continue;
-   let sL=0,sR=0;const nsc=1/Math.sqrt(V.n||1);
-   for(let j=0;j<V.n;j++){const f=Math.pow(2,V.lf[j]+tu),gn=V.gn[j]*nsc;
-    for(let s_=0;s_<2;s_++){const dt=Math.min(.45,f*Math.pow(2,s_?dtn:-dtn)/SR),x=j*4+s_*2;let p=ph[x]+dt;if(p>=1)p-=1;ph[x]=p;
-     let o=0;if(w0>0)o+=w0*(2*p-1-blep(p,dt));if(w1>0){const q=p+.5-(p>=.5?1:0);o+=w1*.75*((p<.5?1:-1)+blep(p,dt)-blep(q,dt))}
-     if(w2>0){const t=2*Math.PI*p;o+=w2*(.55*Math.sin(t)+.4*Math.sin(2*t)+.3*Math.sin(4*t)+.12*Math.sin(6*t))}
+   let sL=0,sR=0;const nsc=1/Math.sqrt(V.n||1),pd=-V.pe*w3*.25/12;
+   for(let j=0;j<V.n;j++){const f=Math.pow(2,V.lf[j]+tu+pd),gn=V.gn[j]*nsc;
+    for(let s_=0;s_<2;s_++)for(let q2=0;q2<2;q2++){const d=(s_?1:-1)*(q2?-.45:1)*dtn,dt=Math.min(.45,f*Math.pow(2,d)/SR),x=j*4+s_*2+q2;let p=ph[x]+dt;if(p>=1)p-=1;ph[x]=p;
+     let o=0;if(w0>0||w3>0)o+=(w0+w3*.7)*(2*p-1-blep(p,dt));if(w1>0){const q=p+.5-(p>=.5?1:0);o+=w1*.8*((p<.5?1:-1)+blep(p,dt)-blep(q,dt))}
+     if(w2>0&&!q2){const t=2*Math.PI*p;o+=w2*1.6*(.55*Math.sin(t)+.45*Math.sin(2*t)+.35*Math.sin(3*t)+.3*Math.sin(4*t)+.15*Math.sin(8*t))}
+     if(w3>0&&!q2){/* the orchestra hit's octave above */let p2=2*p;p2-=Math.floor(p2);o+=w3*.5*(2*p2-1-blep(p2,Math.min(.45,2*dt)))}
      if(s_)sR+=o*gn;else sL+=o*gn}}
-   if(((c++)&7)===0){const fc=cl(cut*mc*Math.pow(2,(em*(.6+.4*V.vel)+acA*V.acc*.5)*V.fe*5),25,SR*.33);g=1-Math.exp(-2*Math.PI*fc/SR)}
-   V.fe*=kf;const gA=V.amp*comp*(2.8+1.6*acA*V.acc)*(.6+.4*V.vel);
-   let x=th((sL-kq*yL[3])*.9);yL[0]+=g*(x-yL[0]);yL[1]+=g*(yL[0]-yL[1]);yL[2]+=g*(yL[1]-yL[2]);yL[3]+=g*(yL[2]-yL[3]);
-   x=th((sR-kq*yR[3])*.9);yR[0]+=g*(x-yR[0]);yR[1]+=g*(yR[0]-yR[1]);yR[2]+=g*(yR[1]-yR[2]);yR[3]+=g*(yR[2]-yR[3]);
-   a[k]+=yL[3]*gA;b[k]+=yR[3]*gA}
+   /* the strike: a burst of noise, loud in the orchestra hit, a click in the rest */
+   const nz=V.ne*(.12+w3*1.1);if(nz>1e-4){sL+=this.rnd()*nz;sR+=this.rnd()*nz}
+   if(((c++)&7)===0){const fc=cl(cut*mc*Math.pow(2,(em*(.6+.4*V.vel)+acA*V.acc*.5)*V.fe*6),25,SR*.33);g=1-Math.exp(-2*Math.PI*fc/SR)}
+   V.fe*=kf;V.ne*=kn;V.pe*=kp;const gA=V.amp*comp*(2.4+1.2*acA*V.acc)*(.6+.4*V.vel);
+   let x=th((sL*.8-kq*yL[3]));yL[0]+=g*(x-yL[0]);yL[1]+=g*(yL[0]-yL[1]);yL[2]+=g*(yL[1]-yL[2]);yL[3]+=g*(yL[2]-yL[3]);
+   x=th((sR*.8-kq*yR[3]));yR[0]+=g*(x-yR[0]);yR[1]+=g*(yR[0]-yR[1]);yR[2]+=g*(yR[1]-yR[2]);yR[3]+=g*(yR[2]-yR[3]);
+   a[k]+=th(yL[3]*gA*dg)*dn*.9;b[k]+=th(yR[3]*gA*dg)*dn*.9}
   V.g=g;V.c=c}
  /* ---- drums ---- */
  /* starts drum kind dk as note o of voice i at velocity v (1 is an accent). Tone makes it brighter, Decay longer,
