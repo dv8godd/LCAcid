@@ -48,7 +48,7 @@ Proposed: an Arrange knob per scene. At zero the scene is a steady loop; turned 
 
 ## Controllers
 
-Launch Control XL mk2/mk3 as in the siblings. Launchpad Pro for step editing, pads and mutes. No MIDI out.
+Launch Control XL mk2/mk3 as in the siblings. Launchpad Pro mk3 (in Programmer mode) for step editing, pads and mutes. No MIDI out.
 
 ## Milestones
 
@@ -56,12 +56,12 @@ Launch Control XL mk2/mk3 as in the siblings. Launchpad Pro for step editing, pa
 2. **Drums.** 808 and 909 drum models with template and Euclidean patterns; one starter scene. First-pass 606, 707 and Crushed values come along, since the Sound knob blends five machines. *(done)*
 3. **Acid.** 3a: the 303 voice, its pattern generator and distortion *(done)*. 3b: hand editing and MIDI step recording of patterns, on screen. Launchpad Pro step editing comes with milestone 6. *(done)*
 4. **More machines.** 606, 626, 707/727, LinnDrum and Crushed; swing, accents, fills and phrases. Adds conga, clave, shaker, crash and ride, and a New Beat starter scene. *(done)*
-5. **Stab voice.** Chord stabs following the progression; second-303 option.
+5. **Stab voice.** Chord stabs that play on each chord change of the progression; a second 303 is any other voice set to Acid. *(done)* A stab rhythm of its own may come later.
 6. **Perform, pages and controllers.** New pads, Acid and Groove pages, Arrange, Launch Control mapping, Launchpad Pro support.
 7. **Scenes.** Two sets of 16 scenes across the target genres.
 8. **Guide and README.** Guide pages and demos, screenshots, README.
 
 ## Still open
 
-- Which Launchpad Pro: the original or the mk3? Their MIDI layouts differ.
-- Should the stab voice play only the Harmony progression, or also its own generated stab rhythm?
+- Arrange: one knob per scene for how far it builds, plus cutting to the next scene on the bar for Journeys. Proposed, not yet confirmed.
+
