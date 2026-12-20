@@ -38,7 +38,7 @@ const hs=(s,i,n,k)=>{let x=Math.imul(s+0x9e3779b9|0,0x85ebca6b)^Math.imul(i+1,0x
 /* Euclidean rhythm: spreads h hits as evenly as possible over n steps, starting r steps in */
 const euc=(p,n,h,r)=>h>0&&(((p+r)%n)*h)%n<h;
 /* purposes for hs, so each kind of choice draws from its own stream */
-const H_MUT=1,H_NEW=2,H_CH=3,H_VEL=4,H_DRIFT=5,H_RAT=6,H_RATN=7,H_FREE=8,H_INIT=9,H_MORPH=10,H_MOVE=11,H_FAV=12,H_FAV2=13,H_FILL=14;
+const H_PHR=15,H_MUT=1,H_NEW=2,H_CH=3,H_VEL=4,H_DRIFT=5,H_RAT=6,H_RATN=7,H_FREE=8,H_INIT=9,H_MORPH=10,H_MOVE=11,H_FAV=12,H_FAV2=13,H_FILL=14;
 /* pattern pads, as bits of pp */
 const PP_FILL=1,PP_STRUM=2,PP_HALF=4,PP_DOUBLE=8,PP_DROP=16,PP_HOLD=32,PP_CASC=64,PP_OCT=128;
 /* Octave up's intervals as log2 of the frequency ratio; Strum's repeats and Cascade's steps in beats (0 is once, -1 a bar) */
@@ -52,7 +52,7 @@ const fall=t=>Math.pow(10,-3/(Math.max(.002,t)*SR));
    filter (in bursts for a clap), six square waves through a filter for metal, and a click. A machine is a set of
    values for those parts, and the Sound knob blends the values of five of them (808, 909, 606, 707 and Crushed),
    so a kick can sit anywhere between an 808 and a 909. Times are how long each part takes to fall 60 dB ---- */
-const DK=['','kick','snare','clap','ch','oh','tom','rim','bell'],AK=9; /* AK: the Instrument number of the acid line */
+const DK=['','kick','snare','clap','ch','oh','tom','rim','bell','acid','conga','clave','shaker','crash','ride'],AK=9; /* AK: the Instrument number of the acid line */
 /* the 808's six square oscillators for cymbals and hats, and its two for the cowbell */
 const METAL=[205.3,304.4,369.6,522.7,540,800],BELL=[540,800];
 /* parts, by name: f0 start pitch and f1 end pitch (Hz), ps pitch fall (s), ta body time, aa body level, fb second tone (Hz), tb its time,
@@ -61,7 +61,7 @@ const METAL=[205.3,304.4,369.6,522.7,540,800],BELL=[540,800];
    cf click brightness, sat drive, cr crush. Pitches and filters blend on a log scale */
 const DPK=['f0','f1','ps','ta','aa','fb','tb','ab','nf','nq','nh','tn','an','nb','mf','mq','mh','ms','tm','am','ac','cf','sat','cr'],DLOG=new Set(['f0','f1','fb','nf','mf','ms']);
 const DZ={f0:100,f1:100,ps:.01,ta:.1,aa:0,fb:200,tb:.1,ab:0,nf:3000,nq:.7,nh:0,tn:.1,an:0,nb:0,mf:8000,mq:.8,mh:.6,ms:1,tm:.1,am:0,ac:0,cf:.5,sat:0,cr:0};
-const dm=(...a)=>{const r=a.map(o=>({...DZ,...o}));r.push({...r[1],sat:r[1].sat+.25,cr:1});return r};
+const dm=(...a)=>a.map(o=>({...DZ,...o}));
 const DM={
  kick:dm({f0:160,f1:49,ps:.02,ta:1.3,aa:1,ac:.12,cf:.2,sat:.05},{f0:320,f1:53,ps:.028,ta:.65,aa:1,an:.1,nf:3000,nh:1,tn:.03,ac:.55,cf:.65,sat:.35},
   {f0:210,f1:62,ps:.014,ta:.35,aa:1,ac:.25,cf:.4,sat:.1},{f0:230,f1:56,ps:.022,ta:.5,aa:1,ac:.45,cf:.5,sat:.2}),
@@ -79,11 +79,35 @@ const DM={
  rim:dm({f0:1700,f1:1650,ps:.005,ta:.04,aa:.6,fb:460,tb:.03,ab:.5,ac:.4,cf:.3},{f0:1100,f1:1000,ps:.005,ta:.03,aa:.5,fb:520,tb:.025,ab:.4,nf:4000,nq:1,nh:.5,tn:.02,an:.4,ac:.5},
   {f0:1900,f1:1850,ps:.005,ta:.035,aa:.6,fb:500,tb:.03,ab:.45,ac:.4,cf:.35},{f0:1300,f1:1250,ps:.005,ta:.035,aa:.55,fb:600,tb:.03,ab:.45,ac:.5}),
  bell:dm({mf:2600,mq:2.5,mh:0,tm:.35,am:1.1},{mf:3000,mq:2.2,mh:0,ms:1.05,tm:.3,am:1.1},{mf:2800,mq:2.5,mh:0,ms:1.1,tm:.25,am:1.1},{mf:3200,mq:2,mh:0,tm:.4,am:1,nf:4000,nq:1,tn:.05,an:.1})};
+/* the sampled machines: a 626 and a LinnDrum for each drum above, a little crushed, as their 12-bit and 8-bit samples were */
+const DM2={
+ kick:dm({f0:200,f1:58,ps:.02,ta:.45,aa:1,ac:.4,cf:.55,sat:.15,cr:.2},{f0:150,f1:56,ps:.018,ta:.4,aa:1,an:.08,nf:1500,tn:.04,ac:.35,cf:.35,sat:.2,cr:.35}),
+ snare:dm({f0:230,f1:210,ta:.12,aa:.5,fb:450,tb:.08,ab:.3,nf:7500,nq:.5,nh:.85,tn:.22,an:.8,ac:.3,cr:.2},{f0:190,f1:175,ps:.012,ta:.18,aa:.6,fb:330,tb:.1,ab:.3,nf:4500,nq:.6,nh:.6,tn:.28,an:.85,ac:.25,sat:.15,cr:.35}),
+ clap:dm({nf:1400,nq:1.8,nh:.15,tn:.35,an:1.3,nb:3,cr:.2},{nf:1000,nq:1.5,nh:.1,tn:.32,an:1.35,nb:4,cr:.35}),
+ ch:dm({mf:10500,ms:1.4,tm:.06,am:.35,nf:9500,nh:1,tn:.06,an:.9,cr:.2},{mf:9000,ms:1.6,tm:.05,am:.3,nf:8000,nq:.8,nh:1,tn:.07,an:1,cr:.35}),
+ oh:dm({mf:10500,ms:1.4,tm:.45,am:.35,nf:9500,nh:1,tn:.4,an:.85,cr:.2},{mf:9000,ms:1.6,tm:.4,am:.3,nf:8000,nq:.8,nh:1,tn:.45,an:.95,cr:.35}),
+ tom:dm({f0:200,f1:135,ps:.06,ta:.35,aa:1,ac:.25,cr:.2},{f0:170,f1:115,ps:.08,ta:.45,aa:1,an:.1,nf:2500,nq:.6,tn:.06,ac:.2,cr:.35}),
+ rim:dm({f0:1400,f1:1350,ps:.005,ta:.03,aa:.55,fb:560,tb:.03,ab:.45,ac:.5,cr:.2},{f0:1500,f1:1450,ps:.005,ta:.035,aa:.55,fb:480,tb:.03,ab:.5,ac:.45,cr:.35}),
+ bell:dm({mf:3100,mq:2.2,mh:0,ms:1.05,tm:.35,am:1,cr:.2},{mf:2900,mq:2.4,mh:0,ms:.98,tm:.45,am:1.05,cr:.35})};
+/* the 727's kind of percussion, for every machine: 808, 909, 606, 707, 626, LinnDrum */
+Object.assign(DM2,{
+ conga:dm({f0:400,f1:370,ps:.01,ta:.25,aa:.9,ac:.15,cf:.3},{f0:420,f1:350,ps:.015,ta:.22,aa:.9,ac:.25},{f0:450,f1:400,ps:.01,ta:.15,aa:.85,ac:.2},
+  {f0:380,f1:330,ps:.02,ta:.3,aa:.9,fb:660,tb:.05,ab:.15,ac:.3},{f0:360,f1:320,ps:.02,ta:.3,aa:.9,fb:640,tb:.05,ab:.15,ac:.35,cf:.55,cr:.2},{f0:340,f1:300,ps:.02,ta:.32,aa:.9,fb:610,tb:.05,ab:.18,ac:.3,cf:.45,cr:.35}),
+ clave:dm({f0:2500,f1:2500,ta:.06,aa:.8,ac:.1},{f0:2400,f1:2400,ta:.05,aa:.8,ac:.2},{f0:2600,f1:2600,ta:.05,aa:.8},
+  {f0:2300,f1:2300,ta:.07,aa:.75,fb:4600,tb:.03,ab:.2,ac:.2},{f0:2200,f1:2200,ta:.07,aa:.75,fb:4400,tb:.03,ab:.2,ac:.25,cr:.2},{f0:2000,f1:2000,ta:.08,aa:.75,fb:5000,tb:.03,ab:.15,ac:.2,cr:.35}),
+ shaker:dm({nf:9000,nh:1,tn:.06,an:.9},{nf:8000,nh:1,tn:.07,an:.9},{nf:10000,nh:1,tn:.05,an:.9},{nf:7000,nq:1.2,nh:.5,tn:.09,an:1},{nf:7500,nq:1.1,nh:.5,tn:.1,an:1,cr:.2},{nf:6500,nq:1,nh:.4,tn:.12,an:1.05,cr:.35}),
+ crash:dm({mf:7000,tm:1.6,am:.7,nf:7000,nh:1,tn:1.4,an:.5},{mf:8000,ms:1.45,tm:1.8,am:.35,nf:6000,nq:.6,nh:1,tn:1.8,an:.8},{mf:8500,ms:1.2,tm:1,am:.6,nf:9000,nh:1,tn:.9,an:.4},
+  {mf:7500,ms:1.55,tm:1.6,am:.3,nf:6500,nh:1,tn:1.6,an:.85},{mf:8000,ms:1.5,tm:1.5,am:.3,nf:7000,nh:1,tn:1.5,an:.8,cr:.2},{mf:7000,ms:1.7,tm:1.8,am:.3,nf:6000,nq:.7,nh:1,tn:1.8,an:.85,cr:.35}),
+ ride:dm({mf:5000,mq:1.5,mh:.3,ms:1.6,tm:1.2,am:.8,nf:9000,nh:1,tn:.6,an:.2},{mf:6000,mq:1.4,mh:.3,ms:1.9,tm:1.4,am:.55,nf:8000,nh:1,tn:.9,an:.4},{mf:6500,mq:1.4,mh:.4,ms:1.7,tm:.9,am:.7,nf:9000,nh:1,tn:.5,an:.2},
+  {mf:5500,mq:1.5,mh:.3,ms:2.1,tm:1.3,am:.5,nf:8000,nh:1,tn:.8,an:.45},{mf:5500,mq:1.5,mh:.3,ms:2,tm:1.2,am:.5,nf:8000,nh:1,tn:.8,an:.45,cr:.2},{mf:5000,mq:1.6,mh:.3,ms:2.2,tm:1.3,am:.5,nf:7000,nh:1,tn:.9,an:.45,cr:.35})});
+/* seven machines in the order the Sound knob sweeps them: 808, 909, 606, 707, 626, LinnDrum, Crushed (a 909 through a bit crusher) */
+for(const k of Object.keys(DM2)){const a=DM[k]?[...DM[k],...DM2[k]]:DM2[k];DM[k]=[...a,{...a[1],sat:a[1].sat+.25,cr:1}]}
+const NM=7,mweights=x=>{const p=cl(x,0,1)*(NM-1),i=Math.min(NM-2,Math.floor(p)),f=p-i,w=new Array(NM).fill(0);w[i]=Math.cos(f*Math.PI/2);w[i+1]=Math.sin(f*Math.PI/2);return w};
 /* General MIDI drum notes, for the MIDI file */
-const GM=[0,36,38,39,42,46,45,37,56];
-/* the values of drum kind dk for machine weights w (five, any scale) */
+const GM=[0,36,38,39,42,46,45,37,56,0,63,75,70,49,51];
+/* the values of drum kind dk for machine weights w (one for each machine, any scale) */
 const dblend=(dk,w)=>{const T=DM[DK[dk]],s=w.reduce((a,b)=>a+b,0)||1,o={};
- for(const k of DPK){let x=0;if(DLOG.has(k)){for(let j=0;j<5;j++)x+=w[j]/s*Math.log(T[j][k]);o[k]=Math.exp(x)}else{for(let j=0;j<5;j++)x+=w[j]/s*T[j][k];o[k]=x}}return o};
+ for(const k of DPK){let x=0;if(DLOG.has(k)){for(let j=0;j<NM;j++)x+=w[j]/s*Math.log(T[j][k]);o[k]=Math.exp(x)}else{for(let j=0;j<NM;j++)x+=w[j]/s*T[j][k];o[k]=x}}return o};
 /* coefficients of a state-variable filter at fc with damping k */
 const svf=(fc,q)=>{const g=Math.tan(Math.PI*Math.min(fc,SR*.45)/SR),k=1/Math.max(.3,q),a1=1/(1+g*(g+k));return[a1,g*a1,g*g*a1,k]};
 const newNote=()=>({on:0,dk:0,dd:null,age:0,vel:0,f:0,wS:0,wT:0,wG:0,wA:0,wB:0,gl:1,gr:1,
@@ -164,7 +188,7 @@ class Acid extends AudioWorkletProcessor{
  rnd(){let x=this.seed;x^=x<<13;x^=x>>>17;x^=x<<5;this.seed=x>>>0;return this.seed/4294967296*2-1}
  /* ---- pluck voices ---- */
  /* starts note o on voice i: lp is its pitch as log2 of the frequency, v the velocity, m the voice's modulation now */
- pluck(o,i,lp,v,m){const dk=Math.round(this.T(i,'kind'));if(dk>0)return this.drum(o,i,dk,v);o.dk=0;
+ pluck(o,i,lp,v,m){const dk=Math.round(this.T(i,'kind'));if(dk>0&&dk!==AK)return this.drum(o,i,dk,v);o.dk=0;
   const P=k=>this.P(i,k),dr=P('drift')*this.G('gdrift')*16*(Math.random()*2-1);
   const f=cl(Math.pow(2,lp+this.oupT+(P('fine')+this.bend*200+dr+m*P('mPitch')*100)/1200),FMIN,SR*.3);
   const tone=cl(P('timbre')+m*P('mTimbre')*.5,0,1),dec=Math.max(.02,P('sdec')),pick=P('pick'),h=cl(pick*.6+v*.4,0,1),q=x=>x<.002?0:x;
@@ -219,14 +243,14 @@ class Acid extends AudioWorkletProcessor{
  /* ---- drums ---- */
  /* starts drum kind dk as note o of voice i at velocity v (1 is an accent). Tone makes it brighter, Decay longer,
     Pick is the snare's and clap's snap and the kick's click, Tune moves every pitch in it */
- drum(o,i,dk,v){const P=k=>this.P(i,k),D=dblend(dk,[P('pure'),P('warm'),P('lush'),P('dark'),P('broken')]);
-  const acc=v>.95?1:0,tu=Math.pow(2,P('tune')/12),br=Math.pow(2,(P('timbre')-.45)*2)*(1+.2*acc),ds=Math.pow(P('sdec')/.6,.8)*(1+.15*acc),pk=P('pick');
+ drum(o,i,dk,v){const P=k=>this.P(i,k),D=dblend(dk,mweights(P('character')));
+  const acc=v>.95?P('accent'):0,tu=Math.pow(2,P('tune')/12),br=Math.pow(2,(P('timbre')-.45)*2)*(1+.35*acc),ds=Math.pow(P('sdec')/.6,.8)*(1+.25*acc),pk=P('pick');
   o.on=1;o.age=0;o.vel=v;o.dk=dk;o.wS=o.wT=o.wG=o.wA=o.wB=0;o.se=o.ne=0;o.f=D.f1*tu;
   const pn=cl((Math.random()*2-1)*P('spread'),-1,1),an=(pn+1)*Math.PI/4;o.gl=Math.cos(an)*1.414;o.gr=Math.sin(an)*1.414;
   /* a voice plays one drum at a time, like the machines: the one before dies away quickly. A closed hat chokes every open hat */
   for(const x of this.notes[i])if(x!==o&&x.on&&x.dk)x.dd.cut=1;
   if(dk===4)for(let j=0;j<8;j++)for(const x of this.notes[j])if(x.on&&x.dk===5)x.dd.cut=1;
-  const g=Math.pow(v,1.4)*(1+.15*acc),d=o.dd||(o.dd={z:new Float64Array(4)});d.z.fill(0);d.cut=0;d.cg=1;
+  const g=Math.pow(v,1.4)*(1+.4*acc),d=o.dd||(o.dd={z:new Float64Array(4)});d.z.fill(0);d.cut=0;d.cg=1;
   d.p1=0;d.p2=0;d.f0=D.f0*tu/SR;d.f1=D.f1*tu/SR;d.pe=1;d.pk=Math.exp(-1/(D.ps*SR));d.ea=D.aa*g;d.ka=fall(D.ta*ds);d.fb=D.fb*tu/SR;d.eb=D.ab*g;d.kb=fall(D.tb*ds);
   d.an=D.an*g*(dk===2||dk===3?.4+1.2*pk:1);d.nf=svf(D.nf*br*Math.sqrt(tu),D.nq);d.nh=D.nh;d.kn=fall(D.tn*ds);d.en=1;d.nb=Math.round(D.nb);d.bs=Math.round(.0095*SR);d.kbu=fall(.012);
   const M_=dk===8?BELL:METAL;d.am=D.am*g;d.mf=svf(D.mf*br,D.mq);d.mh=D.mh;d.km=fall(D.tm*ds);d.em=1;d.md=M_.map(x=>x*D.ms*tu/SR);d.mp=d.md.map(()=>Math.random());
@@ -311,6 +335,10 @@ class Acid extends AudioWorkletProcessor{
     its shape between rewrites. Chance is how many steps play, and Fill (fi) plays more of them */
  astep(i,p,pos,fi){const x=Math.floor(p.u[pos]*4294967296)|0,P=k=>this.P(i,k);
   return{g:hs(x,i,1,1)<Math.max(P('chance'),fi),a:hs(x,i,2,2)<P('acch'),s:hs(x,i,3,3)<P('slch'),o:hs(x,i,4,4)<P('octv')?(hs(x,i,5,5)<.5?-1:1):0}}
+ /* a fill: near the end of each phrase (Phrase, in bars), a voice with Fills may break into rolls and extra hits, over the last beat,
+    or the last two with Fills above half. Whether it fills this time is the seed's choice, more often the higher Fills is */
+ fillAt(i,p,B,s){const f=this.P(i,'fills');if(f<.01||p.ac)return 0;const H=this.H,mt=H?H.meter:4,ph=Math.round(this.G('phrase')),bb=(B-this.org)/mt,bar=Math.floor(bb+1e-6);
+  if((bar+1)%ph||(bb-bar)*mt<mt-(f>.5?2:1)-1e-6)return 0;return hs(s,i,Math.floor(bar/ph),H_PHR)<f*1.3?.35+.65*f:0}
  /* the length of voice i's loop in settings t, for Change to know which step it is rewriting */
  nst(i,t){const o=i*NV,g=Math.round(t[o+VI.tmpl]);return g>0&&TPL[g]?TPL[g].length:cl(Math.round(t[o+VI.steps]),1,MAXS)}
  /* a groove's step pos: 0 rests, else the velocity. X is an accent, x a hit and g a ghost note. Change makes some steps
@@ -352,6 +380,7 @@ class Acid extends AudioWorkletProcessor{
   /* the clock jumped, or the pattern has fallen behind: carry on from the grid line after now */
   if(v.nb<b0-2||v.nb>b1+16)this.snap(i,v,b0);
   for(let guard=0;v.nb<b1&&guard<64;guard++){const B=v.nb,n=v.n,f=mo&&hs(0x2545f491,i,n,H_MORPH)>=this.mp,p=this.pat(i,v,f),s=p.s,len=p.len,pos=n%p.st;
+   {const fl=this.fillAt(i,p,B,s);if(fl>p.fa)p.fa=fl}
    const dur=len>0?len:.5*this.tm*(.3+1.4*hs(s,i,n,H_FREE)),chg=this.pp&PP_HOLD?0:this.P(i,'change');v.st=p.st;v.h=p.h;v.r=p.r;v.pos=pos;
    /* Change: each time the loop passes a step, it may draw that step a new random value (in both loops during a morph) */
    if(hs(sT,i,n,H_MUT)<chg)v.u[n%this.nst(i,this.tg)]=hs(sT,i,n,H_NEW);
@@ -372,7 +401,7 @@ class Acid extends AudioWorkletProcessor{
     const rn=hs(s,i,n,H_RAT)<Math.max(this.P(i,'ratch'),p.fa*this.G('xfrat'))?2+Math.floor(hs(s,i,n,H_RATN)*3):1;
     for(let j=0;j<rn;j++)v.q.push({b:t+j*dur/rn,f:lp,v:vel*Math.pow(.8,j),p:pos,d:dur/rn})}
    v.n=n+1;v.nb=len>0?this.org+(Math.floor((B-this.org)/len+1e-6)+1)*len:B+dur}
-  const dk=Math.round(this.T(i,'kind')),out=[];if(v.q.length){const keep=[];for(const e of v.q){if(e.b<b1){if(play){out.push([e.f,e.v,cl(Math.round((e.b-b0)/this.bps*SR),0,N-1),e.sl||0,Math.round((e.d||.25)/this.bps*SR)]);v.lit=e.p??-1;v.litc++;const L=this.mlog;if(L)L.n.push([i,Math.max(0,e.b-L.b0),dk>0&&dk<AK?GM[dk]:this.midiOf(e.f),e.v,e.d||.25])}}else keep.push(e)}v.q=keep}
+  const dk=Math.round(this.T(i,'kind')),out=[];if(v.q.length){const keep=[];for(const e of v.q){if(e.b<b1){if(play){out.push([e.f,e.v,cl(Math.round((e.b-b0)/this.bps*SR),0,N-1),e.sl||0,Math.round((e.d||.25)/this.bps*SR)]);v.lit=e.p??-1;v.litc++;const L=this.mlog;if(L)L.n.push([i,Math.max(0,e.b-L.b0),dk>0&&dk!==AK?GM[dk]:this.midiOf(e.f),e.v,e.d||.25])}}else keep.push(e)}v.q=keep}
   return out.sort((a,b)=>a[2]-b[2])}
  /* the voice's slow modulation, shared by both voice types: moves V.m toward the chosen shape at phase V.lp */
  wave(i,V,rate,bt){const lp=V.lp,h=(1-Math.cos(Math.PI*lp))/2,sh=this.P(i,'shape')*5,a=Math.min(4,sh|0),fr=sh-a;
