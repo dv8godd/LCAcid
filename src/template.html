@@ -106,7 +106,7 @@ const HUES=['#ff5a4f','#ff9838','#f5d33f','#7ed957','#37d6b0','#4aa8ff','#8f7bff
 /* a pluck voice blends five pluck sounds and a drone voice LCDrone's five sources, both from the same five settings */
 const PLN=['String','Tine','Glass','Analog','Broken'],PLC=['#9fe3ff','#f5d33f','#b57bff','#ffab3d','#c8ff3d'],PLK=['p_string','p_tine','p_glass','p_analog','p_broken'];
 /* a pluck voice whose Instrument is a drum plays it instead, and its Sound knob blends five drum machines */
-const KINDS=['Pluck','Kick','Snare','Clap','Closed hat','Open hat','Tom','Rim','Cowbell','Acid','Conga','Clave','Shaker','Crash','Ride','Stab'],KSH=['','Kick','Snare','Clap','Hat','Open','Tom','Rim','Bell','Acid','Conga','Clave','Shaker','Crash','Ride','Stab'],NK=KINDS.length-1,AKI=KINDS.indexOf('Acid'),SKI=KINDS.indexOf('Stab'),AWN=['Saw','Saw','Saw/Square','Square','Square'],SWN=['Saw','Saw/Square','Square','Square/Organ','Organ'],DRN=['808','909','606','707','626','Linn','Crushed'],DRC=['#ff8a3d','#f5e400','#9fe3ff','#ff6ad5','#b57bff','#37d6b0','#c8ff3d'];
+const KINDS=['Pluck','Kick','Snare','Clap','Closed hat','Open hat','Tom','Rim','Cowbell','Acid','Conga','Clave','Shaker','Crash','Ride','Stab'],KSH=['','Kick','Snare','Clap','Hat','Open','Tom','Rim','Bell','Acid','Conga','Clave','Shaker','Crash','Ride','Stab'],NK=KINDS.length-1,AKI=KINDS.indexOf('Acid'),SKI=KINDS.indexOf('Stab'),AWN=['Saw','Saw','Saw/Square','Square','Square'],SWN=['Saw','Square','Organ','Orch hit'],DRN=['808','909','606','707','626','Linn','Crushed'],DRC=['#ff8a3d','#f5e400','#9fe3ff','#ff6ad5','#b57bff','#37d6b0','#c8ff3d'];
 /* grooves: a drum pattern of sixteen steps, X an accent, x a hit, g a ghost note. Euclid uses Steps and Hits instead */
 const TPL=[['Euclid',''],['Four on the floor','X...X...X...X...'],['Kick and push','X...X...X...X.x.'],['Electro kick','X.....x...X.....'],['Broken kick','X..x..X...X..x..'],
  ['Backbeat','....X.......X...'],['Backbeat, ghosts','....X..g.g..X..g'],['Offbeat','..X...X...X...X.'],['Eighths','X.x.X.x.X.x.X.x.'],['Sixteenths','XxxxXxxxXxxxXxxx'],
@@ -213,19 +213,19 @@ const FACT=kind=>kind==='lab'?LAB():kind==='blank'?R(8).map(i=>OPEN(i+1)):[
    swing:[0,0,.2,.2,.2,.2,.2,.2],tdrift:[.05,.05,.05,.05,.05,.05,0,0],timbre:[.45,.5,.5,.45,.5,.45,.45,.45],sdec:DECS([.6,.6,.6,.6,.45,.6,.45,.3]),pick:[.55,.5,.5,.5,.6,.5,.5,.5],
    cut:[.62,.62,.62,.62,.62,.62,at(40,16000,320),at(40,16000,600)],res:[.15,.15,.15,.15,.15,.15,.78,.7],envm:[.55,.55,.55,.55,.55,.55,.62,.5],accent:.7,acch:[.3,.3,.3,.3,.3,.3,.32,.25],slch:[.2,.2,.2,.2,.2,.2,.22,.3],octv:[.15,.15,.15,.15,.15,.15,.2,.1],
    drive:[.3,.15,.1,.1,.15,.1,.55,.45],level:[.88,.74,.6,.58,.55,.5,.7,.6],pan:[.5,.5,.62,.38,.46,.66,.5,.4],send:[.04,.18,.08,.2,.15,.25,.12,.2],gsend:0}),
- /* New Beat: slow and heavy, a 707 kick with a push, a Linn snare doubled by a 626 clap, Linn shaker and 626 congas, under a dark square-wave line and saw chord stabs, Phrygian, moving between i and bII */
+ /* New Beat: slow and heavy, a 707 kick with a push, a Linn snare doubled by a 626 clap, Linn shaker and 626 congas, under a dark square-wave line and orchestra-hit stabs, Phrygian, moving between i and bII */
  mk('New Beat',{rootNote:36,scale:SC('Phrygian'),tempo:BPM(112),phrase:2/3,rmix:.2,decay:REV(1.8),size:.45,damp:.45,dmix:.18,dtime:DT('1/8.'),dfb:.42,dtone:.4,sat:.3,favor:.25,...CH([1,2],[2,2])},
   {on:ON('11111111'),kind:KD(['Kick','Snare','Clap','Closed hat','Shaker','Conga','Acid','Stab']),tmpl:GV(['Kick and push','Backbeat','Backbeat','Eighths','Off sixteenths','Syncopated','Euclid','Euclid']),
-   semi:[0,0,0,0,0,0,12,24],grid:RT(['1/16','1/16','1/16','1/16','1/16','1/16','1/16','1/16']),steps:STP([16,16,16,16,16,16,16,16]),character:[...MC(['707','Linn','626','707','Linn','626']),1,.1],
+   semi:[0,0,0,0,0,0,12,24],grid:RT(['1/16','1/16','1/16','1/16','1/16','1/16','1/16','1/16']),steps:STP([16,16,16,16,16,16,16,16]),character:[...MC(['707','Linn','626','707','Linn','626']),1,1],
    chance:[1,1,.65,.9,.7,.55,.62,.85],change:[.03,.05,.1,.15,.2,.35,.08,.1],stn:.75,detune:.45,sub:.3,fills:[0,.6,0,.2,0,.4,0,0],accent:.7,tune:[.5,.47,.5,.5,.5,.42,.5,.5],
    nshape:SH(['Up','Up','Up','Up','Up','Up','Wander','Random']),span:NOTE()([1,1,1,1,1,1,6,3]),seed:SEED([1,1,1,1,1,1,41,77]),
-   swing:[0,0,0,.08,.08,.08,.05,.05],tdrift:[.04,.04,.04,.06,.08,.08,0,0],timbre:[.42,.48,.5,.45,.45,.45,.45,.45],sdec:DECS([.7,.7,.6,.5,.5,.6,.35,1.1]),pick:[.6,.6,.5,.5,.5,.5,.5,.5],
-   cut:[.62,.62,.62,.62,.62,.62,at(40,16000,420),at(40,16000,1800)],res:[.15,.15,.15,.15,.15,.15,.62,.3],envm:[.55,.55,.55,.55,.55,.55,.5,.55],acch:[.3,.3,.3,.3,.3,.3,.25,.25],slch:[.2,.2,.2,.2,.2,.2,.3,.3],octv:[.15,.15,.15,.15,.15,.15,.12,.1],
-   drive:[.35,.2,.15,.1,.1,.15,.5,.25],level:[.9,.72,.55,.5,.5,.48,.66,.55],pan:[.5,.5,.5,.6,.38,.66,.5,.5],send:[.05,.22,.25,.1,.12,.2,.15,.35],gsend:0}),
+   swing:[0,0,0,.08,.08,.08,.05,.05],tdrift:[.04,.04,.04,.06,.08,.08,0,0],timbre:[.42,.48,.5,.45,.45,.45,.45,.45],sdec:DECS([.7,.7,.6,.5,.5,.6,.35,.45]),pick:[.6,.6,.5,.5,.5,.5,.5,.5],
+   cut:[.62,.62,.62,.62,.62,.62,at(40,16000,420),at(40,16000,2600)],res:[.15,.15,.15,.15,.15,.15,.62,.3],envm:[.55,.55,.55,.55,.55,.55,.5,.7],acch:[.3,.3,.3,.3,.3,.3,.25,.25],slch:[.2,.2,.2,.2,.2,.2,.3,.3],octv:[.15,.15,.15,.15,.15,.15,.12,.1],
+   drive:[.35,.2,.15,.1,.1,.15,.5,.45],level:[.9,.72,.55,.5,.5,.48,.66,.6],pan:[.5,.5,.5,.6,.38,.66,.5,.5],send:[.05,.22,.25,.1,.12,.2,.15,.35],gsend:0}),
  /* New Beat at its stomping slowest: a Linn kick, 707 snare and 626 clap, an 808 cowbell, and an organ stab over the acid line */
  AH('Antwerp Stomp',{rootNote:38,scale:SC('Phrygian'),tempo:BPM(116),phrase:1/3,arr:.5,...CH([1,2],[2,2])},
   [['Kick','Linn','Four on the floor'],['Snare','707','Backbeat'],['Clap','626','Backbeat'],['Closed hat','707','Eighths'],['Cowbell','808','Syncopated'],['Tom','707','Tom run']],['Acid','Stab'],
-  {character:[...MC(['Linn','707','626','707','808','707']),.5,.8],stn:.5,voic:1,level:[.9,.7,.55,.5,.42,.45,.64,.5]}),
+  {character:[...MC(['Linn','707','626','707','808','707']),.5,2/3],stn:.5,voic:1,level:[.9,.7,.55,.5,.42,.45,.64,.5]}),
  /* acid house: 909 kit and two 303 lines, a saw low and a square answering it high */
  AH('Acid Rain',{rootNote:33,scale:SC('Minor'),tempo:BPM(124),phrase:1/3,...CH([1,8])},
   [['Kick','909','Four on the floor'],['Clap','909','Backbeat'],['Closed hat','909','Sixteenths'],['Open hat','909','Offbeat'],['Rim','808','Syncopated'],['Shaker','808','Off sixteenths']],['Acid','Acid'],
@@ -243,16 +243,16 @@ const FACT=kind=>kind==='lab'?LAB():kind==='blank'?R(8).map(i=>OPEN(i+1)):[
  /* the slow EBM end of New Beat: 626 and 606 drums, an electro kick and a dark low stab */
  AH('Slow Brussels',{rootNote:36,scale:SC('Phrygian'),tempo:BPM(98),phrase:1/3,arr:.5,rmix:.24,...CH([1,4],[7,2],[2,2])},
   [['Kick','626','Electro kick'],['Snare','626','Backbeat, ghosts'],['Clap','606','Backbeat'],['Closed hat','606','Eighths'],['Conga','626','Syncopated'],['Clave','626','Euclid']],['Acid','Stab'],
-  {character:[...MC(['626','626','606','606','626','626']),.9,.1],hits:HIT([4,4,4,4,4,3,4,4]),semi:[0,0,0,0,0,0,12,12],cut:[.62,.62,.62,.62,.62,.62,at(40,16000,500),at(40,16000,900)],sdec:DECS([.7,.6,.6,.5,.5,.6,.4,1.4])})];
+  {character:[...MC(['626','626','606','606','626','626']),.9,1],hits:HIT([4,4,4,4,4,3,4,4]),semi:[0,0,0,0,0,0,12,12],cut:[.62,.62,.62,.62,.62,.62,at(40,16000,500),at(40,16000,1800)],sdec:DECS([.7,.6,.6,.5,.5,.6,.4,.5])})];
 /* an acid scene: six drums, each [Instrument, machine, groove], and two synth voices (s) on 7 and 8, an octave and two
    above the root. Anything in v replaces that setting for all eight voices */
 const AH=(name,g,d,s,v={})=>mk(name,{rmix:.16,decay:REV(1.6),size:.4,damp:.5,dmix:.14,dtime:DT('1/8.'),dfb:.35,dtone:.45,sat:.25,favor:.25,...g},
  {on:ON('11111111'),kind:KD([...d.map(x=>x[0]),...s]),tmpl:GV([...d.map(x=>x[2]),'Euclid','Euclid']),character:[...MC(d.map(x=>x[1])),0,0],
   semi:[0,0,0,0,0,0,12,24],grid:RT(Array(8).fill('1/16')),steps:STP(Array(8).fill(16)),chance:[1,1,.8,.9,.7,.6,.65,.7],change:[.03,.05,.1,.15,.2,.3,.1,.12],
   fills:[0,.4,.1,.2,0,.3,0,0],accent:.65,nshape:SH(['Up','Up','Up','Up','Up','Up','Wander','Random']),span:NOTE()([1,1,1,1,1,1,6,5]),seed:SEED([1,1,1,1,1,1,13,71]),
-  swing:[0,0,.05,.08,.08,.08,.05,.05],tdrift:[.04,.04,.04,.06,.08,.08,0,0],timbre:.47,sdec:DECS([.65,.6,.6,.5,.5,.6,.35,.8]),
-  cut:[.62,.62,.62,.62,.62,.62,at(40,16000,450),at(40,16000,1600)],res:[.15,.15,.15,.15,.15,.15,.7,.3],envm:.55,acch:.3,slch:.25,octv:.12,stn:.75,detune:.45,sub:.2,
-  drive:[.3,.2,.15,.1,.1,.15,.45,.25],level:[.9,.72,.6,.52,.5,.5,.66,.55],pan:[.5,.5,.5,.6,.4,.66,.5,.5],send:[.05,.2,.2,.1,.12,.2,.15,.3],gsend:0,...v});
+  swing:[0,0,.05,.08,.08,.08,.05,.05],tdrift:[.04,.04,.04,.06,.08,.08,0,0],timbre:.47,sdec:DECS([.65,.6,.6,.5,.5,.6,.35,.32]),
+  cut:[.62,.62,.62,.62,.62,.62,at(40,16000,450),at(40,16000,2200)],res:[.15,.15,.15,.15,.15,.15,.7,.3],envm:[.55,.55,.55,.55,.55,.55,.55,.72],acch:.3,slch:.25,octv:.12,stn:.75,detune:.45,sub:.2,
+  drive:[.3,.2,.15,.1,.1,.15,.45,.45],level:[.9,.72,.6,.52,.5,.5,.66,.62],pan:[.5,.5,.5,.6,.4,.66,.5,.5],send:[.05,.2,.2,.1,.12,.2,.15,.25],gsend:0,...v});
 const LAB=()=>[
  /* Chicago: an 808 jacking under one saw line and a plucked answer */
  AH('Chicago Jack',{rootNote:36,scale:SC('Minor'),tempo:BPM(122),phrase:1/3,...CH([1,8])},
@@ -269,7 +269,7 @@ const LAB=()=>[
  /* electro: a broken 808 kick and a stab on the chord changes */
  AH('Electro Funk',{rootNote:43,scale:SC('Dorian'),tempo:BPM(110),phrase:1/3,...CH([1,2],[4,2])},
   [['Kick','808','Break kick'],['Snare','808','Backbeat'],['Clap','808','Backbeat'],['Closed hat','808','Sixteenths'],['Cowbell','808','Euclid'],['Tom','808','Tom run']],['Acid','Stab'],
-  {character:[...MC(['808','808','808','808','808','808']),1,.55],hits:HIT([4,4,4,4,3,4,4,4]),swing:.2,stn:.5,level:[.95,.7,.5,.5,.4,.45,.6,.5]}),
+  {character:[...MC(['808','808','808','808','808','808']),1,1],hits:HIT([4,4,4,4,3,4,4,4]),swing:.2,stn:.5,level:[.95,.7,.5,.5,.4,.45,.6,.5]}),
  /* rave: everything through Crushed, a stab ringing over a line run hot */
  AH('Crushed Rave',{rootNote:37,scale:SC('Minor'),tempo:BPM(140),phrase:1/3,arr:.6,sat:.5,...CH([1,4],[6,4])},
   [['Kick','Crushed','Four on the floor'],['Clap','Crushed','Backbeat'],['Open hat','Crushed','Offbeat'],['Closed hat','Crushed','Sixteenths'],['Snare','Crushed','Euclid'],['Crash','Crushed','Euclid']],['Acid','Stab'],
@@ -285,7 +285,7 @@ const LAB=()=>[
  /* odd loops: every drum on its own Euclidean length, so they phase against the acid line */
  AH('Euclid Lab',{rootNote:38,scale:SC('Dorian'),tempo:BPM(120),phrase:1/3,...CH([1,4],[4,4])},
   [['Kick','707','Euclid'],['Snare','Linn','Euclid'],['Closed hat','626','Euclid'],['Clave','626','Euclid'],['Conga','Linn','Euclid'],['Cowbell','808','Euclid']],['Acid','Stab'],
-  {steps:STP([16,12,10,9,7,13,15,16]),hits:HIT([4,3,7,4,3,5,4,4]),rot:ROT([0,3,1,2,0,4,0,0]),change:[.05,.15,.2,.2,.25,.25,.15,.1],level:[.9,.62,.5,.45,.5,.42,.62,.5]})];
+  {character:[...MC(['707','Linn','626','626','Linn','808']),0,2/3],steps:STP([16,12,10,9,7,13,15,16]),hits:HIT([4,3,7,4,3,5,4,4]),rot:ROT([0,3,1,2,0,4,0,0]),change:[.05,.15,.2,.2,.25,.25,.15,.1],level:[.9,.62,.5,.45,.5,.42,.62,.5]})];
 /* scenes that shipped in earlier versions: replaced unless they were saved */
 const OLDN={starter:[null,null,null,'Kalimba Garden','Harp and Drone','Berlin Sequence','Glass Rain','Broken Box'],lab:['Phase Clocks','Seven Time','Ratchet Engine','Triplet Weather','Koto Wander','Night Drones','Always New','Total Collapse']},isOld=(d,i)=>OLDN[d.kind]?.[i]!=null&&OLDN[d.kind][i]===d.scenes?.[i]?.name&&!d.saved?.[i];
 /* a set's journey: for each scene, seconds to morph in and to hold (null skips it), and what happens after the last one */
