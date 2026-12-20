@@ -142,7 +142,7 @@ const GP={root:['Root',.4,id],scale:['Scale',0,id,x=>SCN[Math.round(x*(SCN.lengt
  gchance:['Chance',0,id,pct],gslice:['Slice',.6,exp(1/32,4),x=>x<1?x.toFixed(2)+' beat':x.toFixed(1)+' beats'],gstut:['Stutter',.6,id,pct],grev:['Reverse',.2,id,pct],gpit:['Pitch jump',.15,id,pct],gdrop:['Dropout',.15,id,pct],gcrush:['Crush',0,id,pct],gsmear:['Smear',0,id,pct],
  tempo:['Tempo',.55,exp(20,240),x=>x.toFixed(fine?1:0)+' BPM'],loose:['Looseness',.15,id,x=>x<.02?'On the grid':x>.98?'Free':pct(x)],rnd:['Randomness',.2,id,pct],gtape:['Tape stop',0,id,pct],ghold:['Loop hold',0,id,x=>x>.5?'On':'Off'],gfb:['Feedback',0,x=>x*.95,pct],wear:['Wear',0,id,pct],gmix:['Glitch mix',1,id,pct],
  /* the Perform page: pattern pads first */
- xfill:['Fill',1,id,pct],xfrat:['Fill rolls',.25,id,pct],xstrum:['Strum time',.45,exp(.005,.4),sec],xsdir:['Strum way',0,id,x=>STW[Math.round(x*2)]],xsrep:['Strum again',0,id,x=>SRN[Math.round(x*4)]],
+ xfill:['Fill',1,id,pct],xsq:['Squelch',.6,id,pct],xsqr:['Squelch res',.5,id,pct],xsqa:['Squelch accents',.3,id,pct],xbrk:['Break',0,id,x=>x<.33?'Kick':x<.66?'Kick and snares':'All but hats'],xfrat:['Fill rolls',.25,id,pct],xstrum:['Strum time',.45,exp(.005,.4),sec],xsdir:['Strum way',0,id,x=>STW[Math.round(x*2)]],xsrep:['Strum again',0,id,x=>SRN[Math.round(x*4)]],
  xcasc:['Cascade speed',.5,id,x=>CSN[Math.round(x*4)]],xcrng:['Cascade range',.5,id,x=>{const n=1+Math.round(x*2);return n+(n>1?' octaves':' octave')}],xcway:['Cascade way',0,id,x=>CWN[Math.round(x*2)]],
  xoup:['Octave up',1/3,id,x=>OUN[Math.round(x*3)]],xdrop:['Drop keeps',0,id,x=>{const n=1+Math.round(x*2);return n>1?'Lowest '+n:'Lowest voice'}],xpvel:['Pad velocity',.8,id,pct],
  xdec:['Repeat fade',0,id,pct],xpitch:['Repeat pitch',.5,id,x=>{const s=Math.abs(x-.5)<.04?0:Math.round((x-.5)*24);return s?(s>0?'+':'')+s+' st':'None'}],
@@ -172,7 +172,7 @@ const PAGES=[{n:'Voices',r:[stb(acd(rowPer('character'),0,'cut'),0,'cut'),dro(ro
  {n:'Harmony',r:[rowG('Chords',CK.join(' ')),rowG('Bars per chord',BK.join(' ')),rowG('Key and follow','root scale meter phrase arr favor move dfollow')]},
  {n:'Glitch',r:[rowPer('gsend'),rowG('Damage','gchance gslice gstut grev gpit gdrop gcrush gsmear'),rowG('Time and chaos','tempo loose rnd gtape ghold gfb wear gmix')]},
  {n:'Space',r:[rowG('Tuning and output','sfollow scale tuning glide gdrift width lowcut master'),rowG('Filter, strings and delay','mcut mres sat symp dtime dfb dtone dmix'),rowG('Reverb','size decay damp shimmer rmod predelay freeze rmix')]},
- {n:'Perform',perf:1,r:[rowG('Fill, strum, cascade','xfill xfrat xstrum xsdir xsrep xcasc xcrng xcway'),rowG('Stutter, stop, dive, echo','xdec xpitch xtape xspin xdive xdlow xecho xetime'),rowG('Octave, drop, wash, crush','xoup xdrop xpvel xdres xwash xbits xcrate xlvl')]}],LAST=PAGES.length-1,PERF=LAST,SPACE=LAST-1,HARM=PAGES.findIndex(p=>p.n==='Harmony'),MK2=[[0],[1,2],[3,4,5],[6,7,8]];
+ {n:'Perform',perf:1,r:[rowG('Fill, squelch, break','xfill xfrat xsq xsqr xsqa xbrk arr phrase'),rowG('Stutter, stop, dive, echo','xdec xpitch xtape xspin xdive xdlow xecho xetime'),rowG('Octave, drop, wash, crush','xoup xdrop xpvel xdres xwash xbits xcrate xlvl')]}],LAST=PAGES.length-1,PERF=LAST,SPACE=LAST-1,HARM=PAGES.findIndex(p=>p.n==='Harmony'),MK2=[[0],[1,2],[3,4,5],[6,7,8]];
 /* ---- scenes ---- */
 const charMix=x=>{const p=x*4,i=Math.min(3,Math.floor(p)),f=p-i;return R(5).map(j=>j===i?Math.cos(f*Math.PI/2):j===i+1?Math.sin(f*Math.PI/2):0)};
 const MR=Math.log(6000)/Math.log(600000); /* keeps old modulation rates after the range grew from 10 Hz to 1 kHz */
@@ -433,7 +433,7 @@ function stut(src,on,r){if(on){if(r!=null&&r!==sr){sr=r;save()}stH.set(src,r??-1
 /* Perform page pads: hold to play; Shift and press latches a pad, and pressing a latched pad lets it go. The top row are pattern
    pads (pt), which change how the voices play, and the bottom row sound pads, which work on the sound: Stutter at the rate picked
    on the page (st), Freeze (fz) and the effects (fx) */
-const PADS=[['Fill','pt',1],['Strum','pt',2],['Half time','pt',4],['Double time','pt',8],['Drop','pt',16],['Hold','pt',32],['Cascade','pt',64],['Octave up','pt',128],
+const PADS=[['Fill','pt',1],['Squelch','pt',2],['Half time','pt',4],['Double time','pt',8],['Drop','pt',16],['Hold','pt',32],['Break','pt',64],['Octave up','pt',128],
  ['Stutter','st'],['Reverse','fx',1],['Freeze','fz'],['Tape stop','fx',16],['Filter dive','fx',32],['Echo throw','fx',64],['Wash','fx',128],['Crush','fx',256]],FZ=PADS.findIndex(p=>p[1]==='fz');
 const padG=i=>i<8?0:i<11?1:i<15?2:3,PADC=i=>['#7ed957','#ffab3d','#4aa8ff','#ff4b3a'][padG(i)],PAD2=[[28,60],[29,63],[45,62],[13,15]];
 let fx=0,pp=0;const padH=new Map(),padL=new Set(),frzH=new Set();
