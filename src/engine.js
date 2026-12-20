@@ -213,7 +213,7 @@ class Acid extends AudioWorkletProcessor{
    const r=f*3.5<SR*.4?3.5:1.5;o.gp=o.gp2=o.gm=0;o.gd=f/SR;o.gd2=f*1.0031/SR;o.gmd=f*r/SR;o.ge=v*.55;o.gek=fall(dec);o.gi=.3+4*cl(h*.6+tone*.5,0,1);o.gik=fall(dec*.22)}
   if(o.wA){/* the analog pluck: two saws a little apart plus a square, through a resonant filter that snaps shut */
    const det=Math.pow(2,P('detune')/1200);o.d1=f/SR;o.d2=f*det/SR;o.p1=Math.random();o.p2=Math.random();o.env=0;o.c1=o.c2=0;
-   o.dk=fall(dec);o.fe=1;o.fk=fall(Math.max(.015,dec*.35));o.top=150*Math.pow(80,tone)*(.4+.6*v)*(.4+1.2*pick)*Math.pow(2,m*P('mCut')*3)}
+   o.adk=fall(dec);o.fe=1;o.fk=fall(Math.max(.015,dec*.35));o.top=150*Math.pow(80,tone)*(.4+.6*v)*(.4+1.2*pick)*Math.pow(2,m*P('mCut')*3)}
   if(o.wB){/* broken: a string that jumps pitch, detunes, gets crushed and keeps cutting out, with noise smeared into its loop */
    const jm=Math.random()<.25?[.5,2,1.5,.97,1.06][Math.random()*5|0]:1,fb=cl(f*jm*Math.pow(2,(Math.random()*2-1)*.6/12),FMIN,SR*.3);
    const s=.2+.3*(1-tone),p=SR/fb-s,n=Math.floor(p-.1),fr=p-n;o.bn=n;o.bs=s;o.ba=(1-fr)/(1+fr);o.bax=o.bay=0;o.bg=Math.pow(10,-3/(dec*.7*fb));
@@ -319,7 +319,7 @@ class Acid extends AudioWorkletProcessor{
    for(let k=s0;k<end;k++){gm+=gmd;if(gm>=1)gm-=1;gp+=gd;if(gp>=1)gp-=1;gp2+=gd2;if(gp2>=1)gp2-=1;const md=sn(gm)*gi;gi*=gik;
     const v=(sn(gp+md)*.62+sn(gp2+md*.5)*.38)*ge;ge*=gek;L[k]+=v*wl;R[k]+=v*wr;const q=v<0?-v:v;if(q>peak)peak=q}
    o.gp=gp;o.gp2=gp2;o.gm=gm;o.ge=ge;o.gi=gi}
-  if(o.wA){let p1=o.p1,p2=o.p2,env=o.env,fe=o.fe,c1=o.c1,c2=o.c2,a1=o.a1,a2=o.a2,a3=o.a3,age=o.age;const d1=o.d1,d2=o.d2,dk=o.dk,fk=o.fk,wa=o.wA*o.vel*.9,kq=2-1.9*res,top=o.top,f=o.f,wl=wa*gl,wr=wa*gr;
+  if(o.wA){let p1=o.p1,p2=o.p2,env=o.env,fe=o.fe,c1=o.c1,c2=o.c2,a1=o.a1,a2=o.a2,a3=o.a3,age=o.age;const d1=o.d1,d2=o.d2,dk=o.adk,fk=o.fk,wa=o.wA*o.vel*.9,kq=2-1.9*res,top=o.top,f=o.f,wl=wa*gl,wr=wa*gr;
    for(let k=s0;k<end;k++){
     if(((age+k-s0)&15)===0){const fc=Math.min(SR*.45,60+f*1.2+top*fe),gg=Math.tan(Math.PI*fc/SR);a1=1/(1+gg*(gg+kq));a2=gg*a1;a3=gg*a2}
     p1+=d1;if(p1>=1)p1-=1;p2+=d2;if(p2>=1)p2-=1;
