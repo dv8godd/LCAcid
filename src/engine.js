@@ -40,7 +40,7 @@ const euc=(p,n,h,r)=>h>0&&(((p+r)%n)*h)%n<h;
 /* purposes for hs, so each kind of choice draws from its own stream */
 const H_PHR=15,H_MUT=1,H_NEW=2,H_CH=3,H_VEL=4,H_DRIFT=5,H_RAT=6,H_RATN=7,H_FREE=8,H_INIT=9,H_MORPH=10,H_MOVE=11,H_FAV=12,H_FAV2=13,H_FILL=14;
 /* pattern pads, as bits of pp */
-const PP_FILL=1,PP_STRUM=2,PP_HALF=4,PP_DOUBLE=8,PP_DROP=16,PP_HOLD=32,PP_CASC=64,PP_OCT=128;
+const PP_FILL=1,PP_SQ=2,PP_HALF=4,PP_DOUBLE=8,PP_DROP=16,PP_HOLD=32,PP_BRK=64,PP_OCT=128; /* Squelch and Break took the places of LCRain's Strum and Cascade */
 /* Octave up's intervals as log2 of the frequency ratio; Strum's repeats and Cascade's steps in beats (0 is once, -1 a bar) */
 const OUP=[7/12,1,19/12,2],SREP=[0,-1,2,1,.5],CSTEP=[.5,1/3,.25,1/6,.125];
 /* the Tine's three modes, as a free-clamped bar vibrates, each dying away faster than the one below */
@@ -123,7 +123,7 @@ class Acid extends AudioWorkletProcessor{
   this.tg=null;this.c=null;this.lf=new Float32Array(8);this.on=new Uint8Array(8);this.H=null;this.Hf=null;this.tf=null;this.mp=1;this.sym=null;
   this.gate=0;this.gateOn=0;this.beat=0;this.bps=1;this.ext=null;this.bend=0;this.bendT=0;this.man=0;this.mr=.5;this.mrc=0;this.fx=0;this.mmode=0;this.time=Math.random()*500;this.org=0;
   /* pattern pads: which are held, the grid stretch, Octave up now and smoothed, each voice's Drop level, and when Strum and Cascade go again */
-  this.pp=0;this.tm=1;this.oupT=0;this.oup=0;this.dg=new Float32Array(8).fill(1);this.dgT=new Float32Array(8).fill(1);this.sdir=1;this.strumNext=0;this.cascEnd=0;
+  this.pp=0;this.sq=0;this.tm=1;this.oupT=0;this.oup=0;this.dg=new Float32Array(8).fill(1);this.dgT=new Float32Array(8).fill(1);this.sdir=1;this.strumNext=0;this.cascEnd=0;
   /* per voice: drone state, pattern state, notes, the shaping filters, its stereo output and its peak */
   this.dv=R_(8).map(newDrone);
   this.pv=R_(8).map(()=>({n:0,nb:0,q:[],u:new Float32Array(MAXS),uf:new Float32Array(MAXS),seed:-1,sf:-1,m:0,lp:Math.random(),r0:0,r1:0,lz3:[1,2,20],chao:0,
@@ -227,7 +227,7 @@ class Acid extends AudioWorkletProcessor{
     accent circuit they come from. A note that slides keeps the gate open and glides into the next note's pitch
     instead of starting again. Drive, after this, is the distortion pedal ---- */
  acid(i,hits,a,b,m){const V=this.av[i],P=k=>this.P(i,k),y=V.y,tu=P('tune')/12+(P('fine')+this.bend*200)/1200+this.oupT;
-  const wv=cl(P('character'),0,1),cut=P('cut'),res=cl(P('res'),0,1),em=P('envm'),dec=Math.max(.05,P('sdec')),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
+  const sq=this.sq,wv=cl(P('character'),0,1),cut=P('cut')*Math.pow(2,sq*this.G('xsq')*2.5),res=cl(P('res')+sq*this.G('xsqr')*.45,0,.97),em=P('envm')+sq*this.G('xsq')*.4,dec=Math.max(.05,P('sdec'))*(1+sq*.6),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
   const kd=fall(dec),kda=fall(Math.min(dec,.22)),kg=1-Math.exp(-1/(.05*SR)),ka=1-Math.exp(-1/(.003*SR)),kr=Math.exp(-1/(.01*SR)),kas=Math.exp(-1/(.25*SR)),kq=res*4.1,comp=1+res*1.3;
   let hi=0,g=V.g,c=V.c;
   for(let k=0;k<N;k++){
@@ -248,7 +248,7 @@ class Acid extends AudioWorkletProcessor{
     its own envelope (Env mod) gives the stab its snap; Decay sets how long the chord rings, and the gate ends it early */
  stab(i,hits,a,b,m){const V=this.sv[i],P=k=>this.P(i,k),tu=P('tune')/12+(P('fine')+this.bend*200)/1200+this.oupT;
   const wv=cl(P('character'),0,1)*2,w0=Math.max(0,1-wv),w1=1-Math.abs(wv-1),w2=Math.max(0,wv-1),dtn=P('detune')/1200,sub=P('sub');
-  const cut=P('cut'),res=cl(P('res'),0,1),em=P('envm'),dec=Math.max(.04,P('sdec')),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
+  const sq=this.sq,cut=P('cut')*Math.pow(2,sq*this.G('xsq')*2),res=cl(P('res')+sq*this.G('xsqr')*.35,0,.95),em=P('envm')+sq*this.G('xsq')*.3,dec=Math.max(.04,P('sdec')),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
   const kd=fall(dec),kf=fall(Math.min(dec,.18)*.8),ka=1-Math.exp(-1/(.002*SR)),kr=Math.exp(-1/(.03*SR)),kq=res*3.6,comp=1+res*1.2,yL=V.yL,yR=V.yR,ph=V.ph;
   let hi=0,g=V.g,c=V.c;
   for(let k=0;k<N;k++){
@@ -363,7 +363,7 @@ class Acid extends AudioWorkletProcessor{
     All four come from the step's one random value, so Change rewrites a whole step at a time and the line keeps
     its shape between rewrites. Chance is how many steps play, and Fill (fi) plays more of them */
  astep(i,p,pos,fi){const x=Math.floor(p.u[pos]*4294967296)|0,P=k=>this.P(i,k);
-  return{g:hs(x,i,1,1)<Math.max(P('chance'),fi),a:hs(x,i,2,2)<P('acch'),s:hs(x,i,3,3)<P('slch'),o:hs(x,i,4,4)<P('octv')?(hs(x,i,5,5)<.5?-1:1):0}}
+  return{g:hs(x,i,1,1)<Math.max(P('chance'),fi),a:hs(x,i,2,2)<P('acch')+this.sq*this.G('xsqa'),s:hs(x,i,3,3)<P('slch'),o:hs(x,i,4,4)<P('octv')?(hs(x,i,5,5)<.5?-1:1):0}}
  /* a fill: near the end of each phrase (Phrase, in bars), a voice with Fills may break into rolls and extra hits, over the last beat,
     or the last two with Fills above half. Whether it fills this time is the seed's choice, more often the higher Fills is */
  fillAt(i,p,B,s){const f=this.P(i,'fills');if(f<.01||p.ac)return 0;const H=this.H,mt=H?H.meter:4,ph=Math.round(this.G('phrase')),bb=(B-this.org)/mt,bar=Math.floor(bb+1e-6);
@@ -562,8 +562,7 @@ class Acid extends AudioWorkletProcessor{
  /* ---- pattern pads ---- */
  /* a new set of held pattern pads: Strum and Cascade play as soon as they are pressed */
  pads(m){const was=this.pp;this.pp=m;const on=b=>(m&b)&&!(was&b);
-  if(on(PP_STRUM)){this.strum();this.strumAfter()}
-  if(on(PP_CASC))this.cascade()}
+}
  /* a held Strum strums again on the next line of its grid, counted from where the patterns started */
  strumAfter(){const r=this.strumRep();this.strumNext=r>0?this.org+(Math.floor((this.beat-this.org)/r+1e-6)+1)*r:Infinity}
  /* how often a held Strum strums again, in beats; 0 is only once */
@@ -585,12 +584,14 @@ class Acid extends AudioWorkletProcessor{
   let run=[];for(let p=0;p<passes;p++)run=run.concat(this.chordTones(p*H.sl).sort((a,b)=>b[1]-a[1]));if(!run.length)return;
   if(way===1)run.reverse();else if(way===2)run=run.concat(run.slice(0,-1).reverse());
   run.forEach(([i,f],k)=>this.pv[i].q.push({b:this.beat+k*step,f,v:vel*(1-.25*k/run.length)}));this.cascEnd=this.beat+run.length*step}
- /* once a block: the grid stretch, Octave up, which voices Drop keeps, and held Strum and Cascade going again */
+ /* once a block: the grid stretch, Octave up, which voices Drop and Break keep, and how far Squelch is in */
  padTick(bt){const pp=this.pp;this.tm=(pp&PP_HALF?2:1)*(pp&PP_DOUBLE?.5:1);
   this.oupT=pp&PP_OCT?OUP[Math.round(this.GT('xoup')*3)]:0;this.oup+=(this.oupT-this.oup)*(1-Math.exp(-bt/.04));
   this.dgT.fill(1);if(pp&PP_DROP){const keep=1+Math.round(this.GT('xdrop')*2),l=R_(8).filter(i=>this.on[i]).sort((a,b)=>this.lf[a]-this.lf[b]);l.forEach((v,k)=>{if(k>=keep)this.dgT[v]=0})}
-  if(pp&PP_STRUM&&this.beat>=this.strumNext){this.strum();this.strumAfter()}
-  if(pp&PP_CASC&&this.beat>=this.cascEnd)this.cascade()}
+  /* Break: the kick drops out, and with more Break the snares and claps, then every drum but the hats and shakers */
+  if(pp&PP_BRK){const b=this.GT('xbrk');for(let i=0;i<8;i++){const dk=Math.round(this.T(i,'kind'));if(dk===1||b>.33&&(dk===2||dk===3)||b>.66&&dk>0&&dk!==AK&&dk!==SK&&dk!==4&&dk!==5&&dk!==12)this.dgT[i]=0}}
+  /* Squelch: eases in and out over a quarter second, so it can be ridden like the 303's knobs */
+  this.sq+=((pp&PP_SQ?1:0)-this.sq)*(1-Math.exp(-bt/.25))}
  /* ---- glitch: LCDrone's, working on the dry mix, the send and (for separate files) every voice ---- */
  initGlitch(){const n=this.gn=pow2(5*SR);this.gb=[0,1,2,3].map(()=>new Float32Array(n));this.go=[0,1].map(()=>new Float32Array(n));
   this.gw=0;this.gs=0;this.gsi=0;this.gsr=1;this.ev=null;this.gx=0;this.tsp=1;this.lag=0;this.lg=1;this.rec2=0;this.hw=0;this.hl=0;this.hp2=0;this.hold=0;this.fzw=0;this.fzp=0;this.force=0;this.cnt2=0;this.held=new Float64Array(20);this.fdc=new Float64Array(20);this.gr=Array.from({length:6},(_,i)=>({p:0,t:0,len:0,s:1,q:i/6}));this.mst=0;this.act2=0;
