@@ -1,0 +1,32 @@
+{
+ "name": "LCAcid",
+ "short_name": "LCAcid",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#d9d8d1",
+ "theme_color": "#d9d8d1",
+ "description": "A generative acid groovebox played from a Novation Launch Control XL.",
+ "categories": [
+  "music"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
