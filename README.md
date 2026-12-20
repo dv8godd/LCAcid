@@ -53,6 +53,7 @@ Plug in a Launchpad Pro mk3 and LCAcid puts it in Programmer mode:
 
 ## Perform
 
+- **Scene strip.** Under the voices, a row of knobs for tempo, key, scale, bar, phrase, arrange, master filter, delay and reverb mix and master volume, on every page.
 - **Pads.** The Perform page turns the buttons under the faders into 16 pads to hold or latch:
   - **Squelch** opens up every acid line and stab: the filter rises, the resonance and env mod dig in, and more steps are accented.
   - **Break** drops the kick, or every drum but the hats.
