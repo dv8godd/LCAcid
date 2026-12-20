@@ -128,12 +128,24 @@ class Acid extends AudioWorkletProcessor{
  msg(m){
   if(m.p){if(!this.tg)this.c=Float64Array.from(m.p);this.tg=m.p;this.lf=m.lf;this.on=m.on;this.tf=m.tf||null;this.mp=m.mp==null?1:m.mp}
   if(m.H){this.H=m.H;this.Hf=m.Hf||null}
+  if(m.ed)this.setEd(m.ed);if(m.cap!=null)this.capture(m.cap);
   if(m.gate!=null)this.gateOn=m.gate;if(m.man!=null)this.man=m.man;if(m.mr!=null){if(m.mr!==this.mr)this.mrc=1;this.mr=m.mr}if(m.fx!=null)this.fx=m.fx;if(m.pp!=null)this.pads(m.pp);if(m.bend!=null)this.bendT=m.bend;
   if(m.clk!==undefined){this.ext=m.clk;if(m.clk){const d=m.clk.beat-this.beat;this.beat+=Math.abs(d)>.5?d:d*.3}}
   if(m.reset)this.reset(m.org);
   if(m.stems!=null&&!this.rec)this.setStems(m.stems);
   if(m.rec===1){this.newRec();this.mlog={b0:this.beat,n:[],t:[],bpm:0};this.dn=new Int16Array(8).fill(-1);this.db=new Float64Array(8)}
   if(m.rec===0&&this.rec){const n=this.rp*2;for(let i=0;i<8;i++)this.droneNote(i,-1);this.port.postMessage({chunk:this.rec.slice(0,n),stems:this.sr_&&this.sr_.map((b,i)=>this.su[i]?b.slice(0,n):null),end:1,mid:this.mlog});this.rec=this.sr_=this.mlog=null}}
+ /* ---- steps written by hand: a drum's as a groove string, an acid line's as one entry per step (null for a rest)
+    of semitones from the voice's note (n), accent (a) and slide (s). A voice with steps plays them as written ---- */
+ setEd(a){if(this.eds&&a.every((s,i)=>s===this.eds[i]))return;this.eds=a;
+  this.edp=a.map(s=>!s?null:/^[Xxg.]+$/.test(s)?{d:s}:{a:s.split(',').map(t=>t==='.'?null:{n:cl(parseInt(t)||0,-48,48),a:t.includes('a'),s:t.includes('s')})})}
+ estep(p,pos){const x=p.ea[pos];return x?{g:true,a:x.a,s:x.s,o:0,n:x.n}:{g:false}}
+ /* sends the page voice i's pattern as it plays now, written out as steps, for editing by hand */
+ capture(i){const v=this.pv[i],p=this.pat(i,v,false);let s;
+  if(p.ac){const a=[];for(let k=0;k<p.st;k++){const x=p.ea?this.estep(p,k):this.astep(i,p,k,0);if(!x.g){a.push('.');continue}
+    const n=p.ea?x.n:cl(Math.round((this.pitchOf(i,this.H,p,k,k,this.beat)+x.o-this.lf[i])*12),-48,48);a.push(`${n}${x.a?'a':''}${x.s?'s':''}`)}s=a.join(',')}
+  else{const chg=this.P(i,'change');s='';for(let k=0;k<p.st;k++){const t=p.tp?this.tstep(p,k,p.lock?0:chg,0):euc(k,p.st,p.h,p.r)?(k===0?1:.78):0;s+=t>=1?'X':t>.6?'x':t>0?'g':'.'}}
+  this.port.postMessage({capd:{i,ed:s}})}
  /* ---- the notes as MIDI, logged while recording: [voice, start beat from the start of the take, note, velocity, length in beats] ---- */
  midiOf(lp){return Math.round(69+12*(lp+this.oupT-Math.log2(440)))}
  /* a drone voice's held note: closes the one sounding and starts n (-1 for none) */
@@ -290,8 +302,10 @@ class Acid extends AudioWorkletProcessor{
   /* Fill adds hits until, at the top, every step is one */
   const fa=this.pp&PP_FILL?this.G('xfill'):0;if(fa>0)h=Math.round(h+(st-h)*fa);
   /* a Groove other than Euclid replaces Steps and Hits with one of the grooves the page sends (TPL) */
-  const ac=Math.round(q('kind'))===AK,tp=!ac&&Math.round(q('tmpl'))>0&&TPL[Math.round(q('tmpl'))],ts=tp?tp.length:st;if(ac)h=st;
-  return{ac,len:q('grid')*this.tm,st:ts,h:tp?[...tp].filter(c=>c!=='.').length:h,r:Math.round(q('rot'))%ts,s:Math.round(q('seed')),sh:Math.round(q('nshape')),span:q('span'),u:f?v.uf:v.u,fa,tp}}
+  /* steps written by hand (ed for a drum, ea for an acid line) replace the groove or the generated line, and are not rotated */
+  const ac=Math.round(q('kind'))===AK,E=this.edp&&this.edp[i],ea=ac&&E&&E.a?E.a:null,ed=!ac&&E&&E.d?E.d:null;
+  const tp=ed||!ac&&Math.round(q('tmpl'))>0&&TPL[Math.round(q('tmpl'))],ts=ea?ea.length:tp?tp.length:st;if(ac)h=ts;
+  return{ac,ea,lock:!!ed,len:q('grid')*this.tm,st:ts,h:tp?[...tp].filter(c=>c!=='.').length:h,r:ed||ea?0:Math.round(q('rot'))%ts,s:Math.round(q('seed')),sh:Math.round(q('nshape')),span:q('span'),u:f?v.uf:v.u,fa,tp}}
  /* an acid line's step pos: whether it plays (g), is accented (a), slides into the next (s) and jumps an octave (o).
     All four come from the step's one random value, so Change rewrites a whole step at a time and the line keeps
     its shape between rewrites. Chance is how many steps play, and Fill (fi) plays more of them */
@@ -343,12 +357,12 @@ class Acid extends AudioWorkletProcessor{
    if(hs(sT,i,n,H_MUT)<chg)v.u[n%this.nst(i,this.tg)]=hs(sT,i,n,H_NEW);
    if(mo&&hs(v.sf,i,n,H_MUT)<chg)v.uf[n%this.nst(i,this.tf)]=hs(v.sf,i,n,H_NEW);
    if(p.ac){/* an acid line: a note on every step that plays, held for half the step, or to the next one when it slides */
-    let mk=0;for(let k=0;k<p.st;k++)if(this.astep(i,p,k,0).g)mk|=1<<k;v.mk=mk;const a=this.astep(i,p,pos,p.fa);
-    if(a.g){const lp=this.pitchOf(i,f&&this.Hf?this.Hf:this.H,p,pos,n,B)+a.o;let t=B;if(len>0&&Math.round((B-this.org)/len)%2===1)t+=cl(this.P(i,'swing'),0,1)*len*.5;
+    const st_=k=>p.ea?this.estep(p,k):this.astep(i,p,k,0);let mk=0;for(let k=0;k<p.st;k++)if(st_(k).g)mk|=1<<k;v.mk=mk;const a=p.ea?this.estep(p,pos):this.astep(i,p,pos,p.fa);
+    if(a.g){const lp=p.ea?this.lf[i]+a.n/12:this.pitchOf(i,f&&this.Hf?this.Hf:this.H,p,pos,n,B)+a.o;let t=B;if(len>0&&Math.round((B-this.org)/len)%2===1)t+=cl(this.P(i,'swing'),0,1)*len*.5;
      v.q.push({b:t,f:lp,v:a.a?1:.7,p:pos,d:dur*(a.s?1.04:.5),sl:a.s?1:0})}
     v.n=n+1;v.nb=len>0?this.org+(Math.floor((B-this.org)/len+1e-6)+1)*len:B+dur;continue}
-   let tv=-1;if(p.tp){tv=this.tstep(p,pos,chg,p.fa>0&&hs(s,i,n,H_FILL)<p.fa);let mk=0;for(let k=0;k<p.st;k++)if(this.tstep(p,k,chg,0))mk|=1<<k;v.mk=mk}else v.mk=-1;
-   if((p.tp?tv>0:euc(pos,p.st,p.h,p.r))&&(tv>=1||hs(s,i,n,H_CH)<Math.max(this.P(i,'chance'),p.fa))){
+   let tv=-1;if(p.tp){const cg=p.lock?0:chg;tv=this.tstep(p,pos,cg,p.fa>0&&hs(s,i,n,H_FILL)<p.fa);let mk=0;for(let k=0;k<p.st;k++)if(this.tstep(p,k,cg,0))mk|=1<<k;v.mk=mk}else v.mk=-1;
+   if((p.tp?tv>0:euc(pos,p.st,p.h,p.r))&&(tv>=1||p.lock||hs(s,i,n,H_CH)<Math.max(this.P(i,'chance'),p.fa))){
     const lp=this.pitchOf(i,f&&this.Hf?this.Hf:this.H,p,pos,n,B),drift=cl(this.P(i,'tdrift'),0,1),onBeat=Math.abs(B-this.org-Math.round(B-this.org))<1e-6;
     let vel=tv>=1?1:cl((tv>0?tv:pos===0?1:onBeat?.82:.66)+(hs(s,i,n,H_VEL)-.5)*.3*drift,.2,tv>0?.94:1);
     /* Swing pushes every second grid step late; Drift adds a small random delay */
