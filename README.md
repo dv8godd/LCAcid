@@ -34,7 +34,7 @@ Drums play classic **grooves** (four on the floor, backbeats with ghost notes, o
 
 It comes with 16 scenes in two sets:
 - **Starter** builds from a first beat and a first acid line to New Beat at its slowest and heaviest, acid house, a distorted acid sermon, synth-pop New Beat and slow Brussels EBM.
-- **Experimental** goes to Chicago, acid trance, EBM, electro, crushed rave, Goa, drones and Euclidean loops.
+- **Experimental** goes to Chicago, acid trance, EBM, industrial, crushed rave, Goa, drones and Euclidean loops.
 
 ## Write it by hand
 

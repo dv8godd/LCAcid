@@ -130,9 +130,9 @@ class Acid extends AudioWorkletProcessor{
    /* for the step ring on the page: the pattern last played, the step it is on, and the step of the last note that sounded */st:8,h:0,r:0,pos:-1,lit:-1,litc:0,mk:-1}));
   /* per voice, the acid line: oscillator phase, pitch now and gliding to, gate left (samples), amp, filter and accent envelopes, whether the
      last note slides into the next, and the filter's four stages */
-  this.av=R_(8).map(()=>({ph:0,lf:0,tlf:0,gate:0,amp:0,fe:0,ae:0,acc:0,tie:0,kf:1,sl:0,y:new Float64Array(4),g:0,c:0}));
+  this.av=R_(8).map(()=>({ph:0,lf:0,tlf:0,gate:0,amp:0,fe:0,ae:0,acc:0,tie:0,kf:1,sl:0,y:new Float64Array(4),g:0,c:0,hp:0,t1:0,t2:0}));
   /* each stab voice's chord: up to 6 notes, each two detuned oscillators (L and R), and its own filter per side */
-  this.sv=R_(8).map(()=>({n:0,lf:new Float64Array(6),gn:new Float64Array(6),ph:new Float64Array(24),amp:0,att:0,vel:0,gate:0,fe:0,ne:0,pe:0,acc:0,yL:new Float64Array(4),yR:new Float64Array(4),g:0,c:0}));
+  this.sv=R_(8).map(()=>({n:0,lf:new Float64Array(6),gn:new Float64Array(6),ph:new Float64Array(24),amp:0,tl:0,att:0,vel:0,gate:0,fe:0,ne:0,pe:0,acc:0,yL:new Float64Array(4),yR:new Float64Array(4),g:0,c:0}));
   this.notes=R_(8).map(()=>R_(NP).map(newNote));this.bz=R_(8).map(()=>new Float64Array(8));this.dc=R_(8).map(()=>new Float64Array(4));
   this.out=R_(8).map(()=>new Float32Array(N));this.pk=new Float32Array(8);this.bus=new Float64Array(8);this.quiet=new Uint8Array(8);
   this.pa=new Float32Array(N);this.pb=new Float32Array(N);this.vL=new Float32Array(N);this.vR=new Float32Array(N);
@@ -229,6 +229,7 @@ class Acid extends AudioWorkletProcessor{
  acid(i,hits,a,b,m){const V=this.av[i],P=k=>this.P(i,k),y=V.y,tu=P('tune')/12+(P('fine')+this.bend*200)/1200+this.oupT;
   const sq=this.sq,wv=cl(P('character'),0,1),cut=P('cut')*Math.pow(2,sq*this.G('xsq')*2.5),res=cl(P('res')+sq*this.G('xsqr')*.45,0,.97),em=P('envm')+sq*this.G('xsq')*.4,dec=Math.max(.05,P('sdec'))*(1+sq*.6),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
   const kd=fall(dec),kda=fall(Math.min(dec,.22)),kg=1-Math.exp(-1/(.05*SR)),ka=1-Math.exp(-1/(.003*SR)),kr=Math.exp(-1/(.01*SR)),kas=Math.exp(-1/(.25*SR)),kq=res*4.1,comp=1+res*1.3;
+  const drv=P('drive'),pg=1+drv*drv*90,th25=th(.25),khp=1-Math.exp(-2*Math.PI*160/SR),kt=1-Math.exp(-2*Math.PI*(2800+(1-drv)*5000)/SR);
   let hi=0,g=V.g,c=V.c;
   for(let k=0;k<N;k++){
    while(hi<hits.length&&hits[hi][2]<=k){const h=hits[hi++],acc=h[1]>.95?1:0,glide=V.tie&&V.gate>0;V.tlf=h[0];if(!glide){V.lf=h[0];V.fe=1;V.kf=acc?kda:kd}
@@ -240,7 +241,10 @@ class Acid extends AudioWorkletProcessor{
    if(((c++)&7)===0){const fc=cl(cut*mc*Math.pow(2,(em+acA*V.acc*.5)*V.fe*5+acA*V.acc*V.ae*1.6),25,SR*.33);g=1-Math.exp(-2*Math.PI*fc/SR)}
    V.fe*=V.kf;V.ae*=kas;
    const x=th((osc-kq*y[3])*1.15);y[0]+=g*(x-y[0]);y[1]+=g*(y[0]-y[1]);y[2]+=g*(y[1]-y[2]);y[3]+=g*(y[2]-y[3]);
-   const o=y[3]*comp*V.amp*(.62+.45*acA*V.acc)*.95;a[k]+=o;b[k]+=o}
+   let o=y[3]*comp*V.amp*(.62+.45*acA*V.acc)*1.3;
+   if(drv>.001){/* the pedal: lows kept clean, the rest driven into a lopsided clip for the grit, then a tone filter takes off the fizz */
+    V.hp+=(o-V.hp)*khp;const d=(o-V.hp)*pg,cl_=th(d+.25)-th25;V.t1+=(cl_-V.t1)*kt;V.t2+=(V.t1-V.t2)*kt;o=o*(1-.55*drv)+V.hp*.4*drv+V.t2*drv*.85}
+   a[k]+=o;b[k]+=o}
   V.g=g;V.c=c}
  /* ---- chord stab ---- */
  /* a chord stab, as voice i plays it: each hit sets a new chord (h[5]). Sound sweeps four stabs: a detuned saw stack (house and
@@ -251,14 +255,14 @@ class Acid extends AudioWorkletProcessor{
  stab(i,hits,a,b,m){const V=this.sv[i],P=k=>this.P(i,k),tu=P('tune')/12+(P('fine')+this.bend*200)/1200+this.oupT;
   const wv=cl(P('character'),0,1)*3,w0=Math.max(0,1-wv),w1=Math.max(0,1-Math.abs(wv-1)),w2=Math.max(0,1-Math.abs(wv-2)),w3=Math.max(0,wv-2),dtn=P('detune')/1200,sub=P('sub'),drv=P('drive');
   const sq=this.sq,cut=P('cut')*Math.pow(2,sq*this.G('xsq')*2),res=cl(P('res')+sq*this.G('xsqr')*.35,0,.95),em=P('envm')+sq*this.G('xsq')*.3,dec=Math.max(.04,P('sdec')),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
-  const kd=fall(dec),kf=fall(Math.max(.1,Math.min(dec,.4)*.6)),kn=fall(.09),kp=fall(.06),ka=1-Math.exp(-1/(.0008*SR)),kr=Math.exp(-1/(.012*SR)),kq=res*3.6,comp=1+res*1.2,yL=V.yL,yR=V.yR,ph=V.ph,dg=1+drv*6,dn=1/th(dg);
+  const kd=fall(dec),kt_=fall(Math.min(4,dec*6+.8)),kf=fall(Math.max(.1,Math.min(dec,.4)*.6)),kn=fall(.09),kp=fall(.06),ka=1-Math.exp(-1/(.0008*SR)),kr=Math.exp(-1/(.012*SR)),kq=res*3.6,comp=1+res*1.2,yL=V.yL,yR=V.yR,ph=V.ph,dg=1+drv*6,dn=1/th(dg);
   let hi=0,g=V.g,c=V.c;
   for(let k=0;k<N;k++){
    while(hi<hits.length&&hits[hi][2]<=k){const h=hits[hi++],ch=h[5]||[h[0]],n=Math.min(6,ch.length+(sub>.01?1:0));V.n=n;
     for(let j=0;j<n;j++){const j2=j-(sub>.01?1:0);V.lf[j]=j2<0?ch[0]-1:ch[j2];V.gn[j]=j2<0?sub*1.3:1}
-    V.acc=h[1]>.95?1:0;V.vel=h[1];V.fe=1;V.ne=1;V.pe=1;V.gate=h[4];V.att=1}
-   if(V.att){V.amp+=(1-V.amp)*ka;if(V.amp>.98)V.att=0}else V.amp*=V.gate>0?kd:kr;if(V.gate>0)V.gate--;
-   if(V.amp<1e-6&&!V.att)continue;
+    V.acc=h[1]>.95?1:0;V.vel=h[1];V.fe=1;V.ne=1;V.pe=1;V.gate=h[4];V.att=1;V.tl=0}
+   if(V.att){V.amp+=(1-V.amp)*ka;V.tl+=(.32-V.tl)*ka;if(V.amp>.98)V.att=0}else{V.amp*=V.gate>0?kd:kr;V.tl*=V.gate>0?kt_:kr}if(V.gate>0)V.gate--;
+   if(V.amp+V.tl<1e-6&&!V.att)continue;
    let sL=0,sR=0;const nsc=1/Math.sqrt(V.n||1),pd=-V.pe*w3*.25/12;
    for(let j=0;j<V.n;j++){const f=Math.pow(2,V.lf[j]+tu+pd),gn=V.gn[j]*nsc;
     for(let s_=0;s_<2;s_++)for(let q2=0;q2<2;q2++){const d=(s_?1:-1)*(q2?-.45:1)*dtn,dt=Math.min(.45,f*Math.pow(2,d)/SR),x=j*4+s_*2+q2;let p=ph[x]+dt;if(p>=1)p-=1;ph[x]=p;
@@ -269,7 +273,7 @@ class Acid extends AudioWorkletProcessor{
    /* the strike: a burst of noise, loud in the orchestra hit, a click in the rest */
    const nz=V.ne*(.12+w3*1.1);if(nz>1e-4){sL+=this.rnd()*nz;sR+=this.rnd()*nz}
    if(((c++)&7)===0){const fc=cl(cut*mc*Math.pow(2,(em*(.6+.4*V.vel)+acA*V.acc*.5)*V.fe*6),25,SR*.33);g=1-Math.exp(-2*Math.PI*fc/SR)}
-   V.fe*=kf;V.ne*=kn;V.pe*=kp;const gA=V.amp*comp*(2.4+1.2*acA*V.acc)*(.6+.4*V.vel);
+   V.fe*=kf;V.ne*=kn;V.pe*=kp;const gA=(V.amp+V.tl)*comp*(2.4+1.2*acA*V.acc)*(.6+.4*V.vel);
    let x=th((sL*.8-kq*yL[3]));yL[0]+=g*(x-yL[0]);yL[1]+=g*(yL[0]-yL[1]);yL[2]+=g*(yL[1]-yL[2]);yL[3]+=g*(yL[2]-yL[3]);
    x=th((sR*.8-kq*yR[3]));yR[0]+=g*(x-yR[0]);yR[1]+=g*(yR[0]-yR[1]);yR[2]+=g*(yR[1]-yR[2]);yR[3]+=g*(yR[2]-yR[3]);
    a[k]+=th(yL[3]*gA*dg)*dn*.9;b[k]+=th(yR[3]*gA*dg)*dn*.9}
@@ -470,15 +474,16 @@ class Acid extends AudioWorkletProcessor{
   const rate=P('rate');V.lp+=rate*bt;if(V.lp>=1){V.lp-=Math.floor(V.lp);V.r0=V.r1;V.r1=Math.random()*2-1}this.wave(i,V,rate,bt);
   const depth=P('depth'),m=V.m*depth*(1-cl((rate-15)/15,0,1));
   const a=this.pa,b=this.pb,res=P('res'),acid=Math.round(this.T(i,'kind'))===AK,stab=Math.round(this.T(i,'kind'))===SK;
-  if(stab){if(!hits.length&&this.sv[i].amp<1e-5&&!ns.some(o=>o.on))return 0;a.fill(0);b.fill(0);this.stab(i,hits,a,b,m);for(const o of ns)if(o.on)this.render(o,a,b,0,res)}
+  if(stab){if(!hits.length&&this.sv[i].amp+this.sv[i].tl<1e-5&&!ns.some(o=>o.on))return 0;a.fill(0);b.fill(0);this.stab(i,hits,a,b,m);for(const o of ns)if(o.on)this.render(o,a,b,0,res)}
   else if(acid){if(!hits.length&&this.av[i].amp<1e-5&&!ns.some(o=>o.on))return 0;a.fill(0);b.fill(0);this.acid(i,hits,a,b,m);for(const o of ns)if(o.on)this.render(o,a,b,0,res)}
   else{if(!hits.length&&!ns.some(o=>o.on))return 0;
   a.fill(0);b.fill(0);let s0=0;
   /* each new note starts on its own sample: everything rings up to it, then it takes a free slot or the oldest */
   for(const [lp,v,at] of hits){for(const o of ns)if(o.on)this.render(o,a,b,s0,res,at,1);s0=at;const o=ns.find(x=>!x.on)||ns.reduce((p,q)=>q.age>p.age?q:p);this.pluck(o,i,lp,v,m)}
   for(const o of ns)if(o.on)this.render(o,a,b,s0,res)}
-  /* then the voice as a whole: ring from its neighbor, fold, drive, the body, level and pan */
-  const nb=P('nb'),Nb=this.out[(i+7)%8],fo=P('fold'),fg=1+fo*6,dv=P('drive'),dg=1+dv*dv*14,dn=1/Math.pow(dg,.65),out=this.out[i],dc=this.dc[i];
+  /* then the voice as a whole: ring from its neighbor, fold, drive, the body, level and pan. Drive on a drum hits harder and
+     keeps more of its level, for industrial kicks and snares */
+  const kd_=Math.round(this.T(i,'kind')),nb=P('nb'),Nb=this.out[(i+7)%8],fo=P('fold'),fg=1+fo*6,dm_=kd_>0&&kd_!==AK&&kd_!==SK,dv=kd_===AK||kd_===SK?0:P('drive'),dg=1+dv*dv*(dm_?26:14),dn=1/Math.pow(dg,dm_?.3:.65),out=this.out[i],dc=this.dc[i];
   const body=P('body'),wet=Math.min(1,body*6),z=this.bz[i];let c1=0,c2=0,c3=0,e1=0,e2=0,e3=0;
   if(wet>.001){const f1=900*Math.pow(120/900,body),f2=f1*2.27,K=.35,g1=Math.tan(Math.PI*f1/SR),g2=Math.tan(Math.PI*f2/SR);c1=1/(1+g1*(g1+K));c2=g1*c1;c3=g1*c2;e1=1/(1+g2*(g2+K));e2=g2*e1;e3=g2*e2}
   const lv=P('level'),g=lv*lv*.55*(1-depth*P('mLevel')*(.5-.5*V.m)),pan=cl(P('pan')+m*P('mPan'),-1,1),an=(pan+1)*Math.PI/4,gl=Math.cos(an)*g*1.41,gr=Math.sin(an)*g*1.41,L=this.vL,R=this.vR;
