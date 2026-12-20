@@ -235,7 +235,7 @@ class Acid extends AudioWorkletProcessor{
   let hi=0,g=V.g,c=V.c,kq=V.kq||0,comp=V.cmp||1;
   for(let k=0;k<N;k++){
    while(hi<hits.length&&hits[hi][2]<=k){const h=hits[hi++],acc=h[1]>.95?1:0,glide=V.tie&&V.gate>0;V.tlf=h[0];if(!glide){V.lf=h[0];V.fe=1;V.kf=acc?kda:kd}
-    V.acc=acc;if(acc)V.ae=Math.min(1.8,V.ae*.6+1);V.gate=h[4];V.tie=h[3];V.sl=glide?1:0}
+    V.acc=acc;if(acc)V.ae=Math.min(1.35,V.ae*.5+1);V.gate=h[4];V.tie=h[3];V.sl=glide?1:0}
    if(V.sl)V.lf+=(V.tlf-V.lf)*kg;
    const dt=Math.min(.45,Math.pow(2,V.lf+tu)/SR);let p=V.ph+dt;if(p>=1)p-=1;V.ph=p;
    const q=p+.5-(p>=.5?1:0);let osc=(1-wv)*(2*p-1-blep(p,dt))+wv*.8*((p<.5?1:-1)+blep(p,dt)-blep(q,dt));
@@ -243,8 +243,10 @@ class Acid extends AudioWorkletProcessor{
      through the distortion instead of the distortion sitting on top of it */
     const d2=dt*1.004;let p2=V.ph2+d2;if(p2>=1)p2-=1;V.ph2=p2;osc+=drv*.6*(2*p2-1-blep(p2,d2));osc=th(osc*og)*ogn}
    if(V.gate>0){V.gate--;V.amp+=(1-V.amp)*ka}else V.amp*=kr;
-   if(((c++)&7)===0){const fc=cl(cut*mc*Math.pow(2,(em+acA*V.acc*.5)*V.fe*5+acA*V.acc*V.ae*1.6),25,SR*.33);g=1-Math.exp(-2*Math.PI*fc/SR);
-    const rq=Math.min(.97,res+sqz*Math.min(1,.15+.85*V.fe+.5*acA*V.acc*V.ae));kq=rq*4.1;comp=1+rq*1.3}
+   if(((c++)&7)===0){/* an accent opens the filter only a little further (under an octave, a little more when accents follow each other)
+       and adds a touch of Squelch: most of what it does is play louder and close faster, so it punches instead of squeaking */
+    const fc=cl(cut*mc*Math.pow(2,em*V.fe*5+acA*V.acc*V.ae*V.fe*.9),25,9000);g=1-Math.exp(-2*Math.PI*fc/SR);
+    const rq=Math.min(.94,res+sqz*Math.min(1,.15+.85*V.fe+.15*acA*V.acc*V.ae));kq=rq*4.1;comp=1+rq*1.3}
    V.fe*=V.kf;V.ae*=kas;
    /* the ladder, driven: every stage saturates, more so with Drive, so the filter itself growls */
    const x=th((osc-kq*y[3])*fg);if(drv>.001){const s0=th(y[0]),s1=th(y[1]),s2=th(y[2]);y[0]+=g*(x-s0);y[1]+=g*(s0-s1);y[2]+=g*(s1-s2);y[3]+=g*(s2-th(y[3]))}
