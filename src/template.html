@@ -456,7 +456,7 @@ async function start(){bad='';if(lib.st==='ask')libOpen(true);$('#play').disable
  try{ac=new AudioContext({latencyHint:'balanced'});const ix=k=>JSON.stringify(Object.fromEntries(k.map((x,i)=>[x,i])));
   /* a data URL, because Chrome refuses blob worklets on file:// pages */const u='data:text/javascript;charset=utf-8,'+encodeURIComponent(`const VI=${ix(VK)},GI=${ix(GK)},TPL=${JSON.stringify(TPL.map(x=>x[1]))};\n`+ENGINE);await ac.audioWorklet.addModule(u);
   node=new AudioWorkletNode(ac,'lcacid',{numberOfInputs:0,outputChannelCount:[2]});node.connect(ac.destination);node.onprocessorerror=()=>say(bad='The sound engine stopped. Reload the page to restart it.');
-  navigator.storage?.persist?.().catch(()=>{});node.port.onmessage=e=>{const d=e.data;if(d.capd){const v=S().v[d.capd.i];if(v){v.ed=d.capd.ed;touch()}return}if(d.chunk){recChunk(d.chunk,d.stems);if(d.end){if(take)take.mid=d.mid;recEnd()}}else{const c=M.ch;M=d;meter=true;if(d.ch!==c)touchUI();tick()}};push();post({stems});await ac.resume();$('#rec').disabled=false;toggle()}
+  navigator.storage?.persist?.().catch(()=>{});node.port.onmessage=e=>{const d=e.data;if(d.capd){const v=S().v[d.capd.i];if(v){v.ed=d.capd.ed;touch()}return}if(d.chunk){recChunk(d.chunk,d.stems);if(d.end){if(take)take.mid=d.mid;recEnd()}}else{const c=M.ch;M=d;meter=true;if(d.ch!==c)touchUI();tick();lpTick()}};push();post({stems});await ac.resume();$('#rec').disabled=false;toggle()}
  catch(e){console.error(e.stack||e);node=null;ac?.close();say(bad='Sound could not start: '+e.message)}
  $('#play').disabled=false;midi()}
 let bad='';const say=t=>$('#status').textContent=bad||t;
@@ -535,7 +535,7 @@ function stepIn(n,vel,leg){const v=S().v[stRec];if(!v||!edOk(v)){stRec=null;retu
  if(isAc(v)){const a=parseA(v.ed);a[stPos]={n:clamp(n-S().g.rootNote-v.semi,-48,48),a:vel>=100,s:false};if(leg&&a[prev])a[prev].s=true;v.ed=joinA(a)}
  else v.ed=v.ed.slice(0,stPos)+(vel>=100?'X':'x')+v.ed.slice(stPos+1);
  $('#note').textContent=`Step ${stPos+1} of voice ${stRec+1}: ${isAc(v)?nn(n):vel>=100?'accent':'hit'}`;stPos=(stPos+1)%L;touch()}
-function stepsUI(){const box=$('#steps'),v=S().v[sel],show=view===VPAT&&(isAc(v)||isDm(v));box.hidden=!show;if(!show){stRec=null;stSig='';return}
+function stepsUI(){const box=$('#steps'),v=S().v[sel],show=view===VPAT&&(isAc(v)||isDm(v));box.hidden=!show;if(!show){if(!(isAc(v)||isDm(v)))stRec=null;stSig='';return}
  if(stRec!=null&&stRec!==sel)stRec=null;
  const ok=edOk(v),ac_=isAc(v),sig=[sel,cur,si,v.ed,ok,ac_,stRec,stPos,S().g.rootNote,v.semi].join('|');if(sig===stSig)return;stSig=sig;
  const foc=document.activeElement?.closest?.('.sc')?.dataset.k,fcl=document.activeElement?.className;
@@ -653,7 +653,7 @@ function sync3(u){for(let i=0;i<24;i++){const n=13+i,b=bind(u.page,i),x=b.o[b.k]
  const a=PAGES[u.page].n+(PAGES[u.page].sel?' '+(sel+1):''),mp=morphPct(),l3=mu?`Mutate ${mu.v.length?'voice '+mu.v.map(i=>i+1).join(','):'all'}: ${muName()}`:rm?(rm.t0==null?'Move to loop it':'Recording motion'):man||fx||pp?fxName():fine?'Fine adjust':alt&&sets.length>1?'Set: '+sets[si].name:mp!=null?`Morphing ${Math.floor(mp/5)*5}%`:J?jLabel():`Root ${nn(S().g.rootNote)}  Morph ${tname(TIMES[mt])}`,s=`${a}|${S().name}|${l3}`;if(u.cache.scr!==s){u.cache.scr=s;text3(u,0x35,0,a);text3(u,0x35,1,S().name);text3(u,0x35,2,l3);tx(u,[...X3,4,0x35,0x7F,0xF7])}}
 const col2=x=>{const s=Math.min(6,Math.floor(x*6.99));return x<.01?12:12+16*Math.min(3,6-s)+Math.min(3,s)};
 function sync2(u){const l=(i,v)=>once(u,'l'+i,v,[...X2,0x78,8,i,v,0xF7]);for(let i=0;i<24;i++){const b=bind(u.page,i);l(i,col2(moVal(bKey(b),b.o[b.k])))}for(let i=0;i<8;i++){if(u.page===PERF){l(24+i,PAD2[padG(i)][+padOn(i)]);l(32+i,PAD2[padG(8+i)][+padOn(8+i)])}else{l(24+i,S().v[i].on?60:13);l(32+i,i===sel?63:12)}}for(let i=0;i<4;i++)l(40+i,MK2[i].includes(u.page)?127:12);l(44,gate?15:12);l(45,recOn?15:12);l(46,15);l(47,15)}
-function syncAll(){if(U.mk3.out)sync3(U.mk3);if(U.mk2.out)sync2(U.mk2)}
+function syncAll(){if(U.mk3.out)sync3(U.mk3);if(U.mk2.out)sync2(U.mk2);lpSync()}
 function setPage(u,p){u.page=clamp(p,0,LAST);view=u.page;u.wait={};touch()}
 /* fixed-position controls take over only once they reach the current value */
 function catchUp(u,id,b,v){const t=b.o[b.k]*127,p=u.last[id];u.last[id]=v;const ok=Math.abs(v-t)<=3||(p!=null&&(Math.abs(p-t)<=3||(p-t)*(v-t)<=0));
@@ -686,6 +686,62 @@ function rx2(u,d){const st=d[0]>>4,n=d[1],v=st===8?0:d[2];
   if(n>=77&&n<=84)return catchUp(u,n,fbind(n-77),v);if(n===104&&!rm){if(v&&held.size)return mutateDown();if(!v&&mu)return mutateUp()}if(n===105&&v&&!rm&&held.size)return undoMutate();if(n===105){if(v)motionDown();else if(rm&&!finishMotion())record();return}if(!v)return;if(rm&&n===104)return clearMotion();return({104:toggle,106:()=>go(-1),107:()=>go(1)})[n]?.()}
  if(st===9||st===8){if(u.page===PERF){const a=B2[0].indexOf(n),b=B2[1].indexOf(n);if(a>=0||b>=0)return pad(a>=0?a:8+b,v>0,'2.'+n,false)}const s=B2[1].indexOf(n);if(s>=0)return hold(u,s,v>0);if(!v)return;const t=B2[0].indexOf(n);if(t>=0)return rm?clearMotion(t):voiceToggle(t);if(n>=105&&n<=108){const g=MK2[n-105],i=g.indexOf(u.page);if(i>=0&&g.length<2)setMorph((mt+1)%TIMES.length);else setPage(u,g[(i+1)%g.length])}}}
 function init3(u){mods.clear();fine=alt=false;tx(u,[0x9F,0x0C,0x7F]);for(const q of [0x45,0x48,0x49])tx(u,[0xB6,q,0]);for(let t=5;t<=36;t++)tx(u,[...X3,4,t,0x41,0xF7]);tx(u,[...X3,4,0x35,2,0xF7])}
+/* ---- Launchpad Pro mk3, in Programmer mode ----
+   The top four rows are the selected voice's steps, 8 to a row. A drum's step goes hit or rest with each tap: tap softly
+   for a ghost note, hard for an accent. An acid step turns on or off when you let it go; hold it and press a note on
+   the two-row keyboard below to set its note, or the Accent and Slide pads under that. Shift and a step sets the length.
+   The two rows under the grid select voices and turn them on or off, the right column picks scenes 1 to 8, and the
+   left column has octave, Clear, Duplicate, Play and Capture (record steps from a MIDI keyboard) */
+const LP={n:'lp',in:null,out:null,cache:{},held:new Map(),oct:0,shift:false,t:0},LPH=[0xF0,0,0x20,0x29,2,0x0E];
+const isLP=n=>/LPProMK3|Launchpad Pro MK3/i.test(n),lpMain=n=>isLP(n)&&!/DAW|DIN|MIDI(IN|OUT)[23]\b/i.test(n);
+const lpRGB=(h,g)=>rgb(h,g),lpDim=[3,3,3],lpOff=[0,0,0],WH=[127,127,127];
+function lpInit(){tx(LP,[...LPH,0x10,0,0xF7]);tx(LP,[...LPH,0x0E,1,0xF7]);tx(LP,[...LPH,0,0x11,0,0,0xF7]);LP.cache={};LP.held.clear();lpSync()}
+/* what the voice's steps look like now: written ones from ed, otherwise the generated pattern the engine last played */
+function lpSteps(v){const o=sel*7,g=node&&M.rg;if(edOk(v)){const L=edLen(v);return{L,ed:true,a:isAc(v)?parseA(v.ed):null,d:isAc(v)?null:v.ed}}
+ const L=g?clamp(g[o],1,32):16,mk=g?g[o+6]:-1;return{L,ed:false,mk}}
+function lpColors(){const c={},v=S().v[sel],hue=HUES[sel],ac_=isAc(v),st=lpSteps(v),pos=gate&&node&&M.rg?M.rg[sel*7+3]:-1;
+ for(let k=0;k<32;k++){const id=(8-(k>>3))*10+(k&7)+1;let x=lpOff;
+  if(k<st.L){if(st.ed&&ac_){const a=st.a[k];x=!a?lpDim:a.s?(a.a?[70,90,127]:[0,50,127]):lpRGB(hue,a.a?1:.4)}
+   else if(st.ed){const ch=st.d[k];x=ch==='X'?lpRGB(hue,1):ch==='x'?lpRGB(hue,.4):ch==='g'?lpRGB(hue,.12):lpDim}
+   else x=st.mk>=0&&st.mk>>k&1?lpRGB(hue,.25):[1,1,1];
+   if(k===pos)x=x===lpDim||x[0]+x[1]+x[2]<6?[30,30,30]:WH;if(LP.held.has(k))x=WH}
+  c[id]=x}
+ const hk=[...LP.held.keys()],ha=ac_&&st.ed?hk.map(k=>st.a[k]).filter(Boolean):[];
+ for(let k=0;k<16;k++){const id=(3+(k>>3))*10+(k&7)+1,sm=LP.oct*12+k,blk=[1,3,6,8,10].includes(((sm%12)+12)%12);
+  c[id]=!ac_?lpOff:ha.some(a=>a.n===sm)?WH:sm%12===0?lpRGB(hue,sm===0?1:.5):blk?[2,2,2]:[14,14,14]}
+ for(let k=1;k<=8;k++){c[20+k]=lpOff;c[10+k]=lpOff}
+ if(ac_&&st.ed&&hk.length){c[21]=ha.some(a=>a.a)?[127,20,0]:[20,3,0];c[22]=ha.some(a=>a.s)?[0,50,127]:[0,8,22]}
+ for(let i=0;i<8;i++){c[101+i]=i===sel?WH:lpRGB(HUES[i],.12);c[1+i]=lpRGB(HUES[i],S().v[i].on?1:.04);c[89-10*i]=i===cur?WH:[16,16,16]}
+ const ed=st.ed,canEd=ac_||isDm(v);
+ Object.assign(c,{90:LP.shift?WH:[20,20,20],91:[40,40,40],92:[40,40,40],80:ac_?[40,40,40]:lpOff,70:ac_?[40,40,40]:lpOff,60:ed?[60,12,0]:lpOff,50:ed&&st.L<=16?[40,40,40]:lpOff,
+  40:lpOff,30:lpOff,20:gate?[0,110,40]:[0,14,5],10:!canEd?lpOff:stRec!=null?[127,0,0]:[18,0,0],99:lpRGB(hue,.6)});
+ for(let i=93;i<=98;i++)c[i]=lpOff;for(let i=1;i<=8;i++){c[i*10]??=lpOff;c[i*10+9]??=lpOff}return c}
+function lpSync(){if(!LP.out)return;const c=lpColors(),sp=[];for(const id in c){const k=c[id].join();if(LP.cache[id]!==k){LP.cache[id]=k;sp.push(3,+id,...c[id])}}
+ for(let i=0;i<sp.length;i+=5*80)tx(LP,[...LPH,3,...sp.slice(i,i+5*80),0xF7])}
+const lpTick=()=>{const t=performance.now();if(LP.out&&t-LP.t>30){LP.t=t;lpSync()}};
+/* a step pressed on a voice without written steps first copies the pattern it is playing, as Edit steps does */
+function lpCapture(v){if(!node){v.ed=isAc(v)?R(16).map(()=>'.').join(','):'.'.repeat(16);return touch()}post({cap:sel});say('Steps copied to the Launchpad. Tap again to edit them.')}
+function lpGrid(n,vel){const r=Math.floor(n/10),c=n%10,v=S().v[sel],ac_=isAc(v),down=vel>0;if(c<1||c>8)return;
+ if(r>=5){const k=(8-r)*8+c-1;
+  if(!down){const h=LP.held.get(k);LP.held.delete(k);if(h&&!h.used&&ac_&&edOk(v)&&k<edLen(v))edA(k,y=>y?null:{n:lastN,a:h.vel>=100,s:false});return lpSync()}
+  if(!(ac_||isDm(v)))return say('Only drums and acid lines have steps to edit.');if(!edOk(v))return lpCapture(v);
+  const L=edLen(v);if(LP.shift)return edResize(k+1-L);if(k>=L)return;
+  if(ac_){LP.held.set(k,{vel,used:false});return lpSync()}
+  const ch=v.ed[k];v.ed=v.ed.slice(0,k)+(ch!=='.'?'.':vel>=100?'X':vel<40?'g':'x')+v.ed.slice(k+1);return touch()}
+ if(!ac_)return;const held=[...LP.held.keys()];
+ if(r===3||r===4){const sm=LP.oct*12+(r-3)*8+c-1,mn=S().g.rootNote+v.semi+sm;if(!down)return stRec!=null&&keyUp(mn);
+  if(held.length&&edOk(v)){const a=parseA(v.ed);for(const k of held){a[k]={n:sm,a:vel>=100,s:a[k]?.s||false};LP.held.get(k).used=true}lastN=sm;v.ed=joinA(a);return touch()}
+  if(stRec!=null)return keyDown(mn,vel);lastN=sm;$('#note').textContent='New steps play '+nn(mn);return lpSync()}
+ if(r===2&&(c===1||c===2)&&down&&held.length&&edOk(v)){const f=c===1?'a':'s',a=parseA(v.ed),on=!held.some(k=>a[k]?.[f]);for(const k of held){if(a[k])a[k][f]=on;LP.held.get(k).used=true}v.ed=joinA(a);touch()}}
+function lpButton(n,val){if(n===90){LP.shift=val>0;return lpSync()}if(!val)return;const v=S().v[sel];
+ if(n>=101&&n<=108){LP.held.clear();return select(n-101)}if(n>=1&&n<=8)return voiceToggle(n-1);
+ if(n%10===9&&n>=19&&n<=89)return goto(8-Math.floor(n/10));
+ if(n===91)return go(-1);if(n===92)return go(1);
+ if(n===80||n===70){LP.oct=clamp(LP.oct+(n===80?1:-1),-3,3);$('#note').textContent=`Launchpad keyboard ${LP.oct>0?'+':''}${LP.oct} octave${Math.abs(LP.oct)===1?'':'s'}`;return lpSync()}
+ if(n===60&&edOk(v)){if(LP.shift){v.ed='';stRec=null;say('Voice '+(sel+1)+' is back to its generated pattern.')}else{const L=edLen(v);v.ed=isAc(v)?R(L).map(()=>'.').join(','):'.'.repeat(L)}return touch()}
+ if(n===50&&edOk(v)&&edLen(v)<=16){v.ed=isAc(v)?v.ed+','+v.ed:v.ed+v.ed;return touch()}
+ if(n===20)return toggle();if(n===10&&(isAc(v)||isDm(v)))return $('#strec').onclick()}
+function rxLP(d){const st=d[0]>>4;if(st===9||st===8)return lpGrid(d[1],st===8?0:d[2]);if(st===11)return lpButton(d[1],d[2])}
 const is3=n=>/LCXL ?3|Launch Control XL ?3/i.test(n),is2=n=>/^Launch Control XL/i.test(n)&&!is3(n)&&!/HUI/i.test(n),daw=n=>/DAW/i.test(n)||/^MIDI(IN|OUT)2\b/i.test(n);
 let wantKeys={},first=true;try{wantKeys=JSON.parse(localStorage.getItem(OLD+'-keys'))||{}}catch{}
 /* every real keyboard plays notes; virtual ports and secondary ports start unticked */
@@ -695,17 +751,18 @@ async function midi(){if(!navigator.requestMIDIAccess)return say('This browser h
  let t,seen='';access.onstatechange=()=>{clearTimeout(t);t=setTimeout(()=>{const k=sig();if(k!==seen){seen=k;scan()}},300)};const sig=()=>[...access.inputs.values(),...access.outputs.values()].filter(p=>p.state==='connected').map(p=>p.id).join();seen=sig();scan()}
 function scan(){const ins=[...access.inputs.values()].filter(p=>p.state==='connected'),outs=[...access.outputs.values()].filter(p=>p.state==='connected');
  for(const [u,f,init] of [[U.mk3,n=>is3(n)&&daw(n),init3],[U.mk2,is2,u=>tx(u,[...X2,0x77,8,0xF7])]]){const o=outs.find(p=>f(p.name))||null;u.in=ins.find(p=>f(p.name))||null;if(o!==u.out){u.out=o;u.cache={};u.last={};if(o)init(u)}}
+ {const o=outs.find(p=>lpMain(p.name))||null;LP.in=ins.find(p=>lpMain(p.name))||null;if(o!==LP.out){LP.out=o;LP.cache={};if(o)lpInit()}}
  if(first&&U.mk3.out&&U.mk2.out){U.mk2.page=SPACE}first=false;
- const ks=[...new Set(ins.filter(p=>!is3(p.name)&&!/^Launch Control XL/i.test(p.name)).map(p=>p.name))],x=$('#keysIn');x.hidden=!ks.length;x.replaceChildren(x.firstElementChild,...ks.map(n=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=keyOn(n);c.onchange=()=>{wantKeys[n]=c.checked;try{localStorage.setItem(OLD+'-keys',JSON.stringify(wantKeys))}catch{}wire()};l.append(c,n);return l}));wire();
+ const ks=[...new Set(ins.filter(p=>!is3(p.name)&&!/^Launch Control XL/i.test(p.name)&&!isLP(p.name)).map(p=>p.name))],x=$('#keysIn');x.hidden=!ks.length;x.replaceChildren(x.firstElementChild,...ks.map(n=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=keyOn(n);c.onchange=()=>{wantKeys[n]=c.checked;try{localStorage.setItem(OLD+'-keys',JSON.stringify(wantKeys))}catch{}wire()};l.append(c,n);return l}));wire();
  const q=$('#clock');q.replaceChildren(new Option('Off',''),...ks.map(n=>new Option(n,n)));q.value=ks.includes(clkPort)?clkPort:'';q.onchange=()=>{clkPort=q.value;try{localStorage.setItem(OLD+'-clock',clkPort)}catch{}clkOff();wire()};$('#clockrow').hidden=!ks.length;$('#nomidi').hidden=!!ks.length;if(!ks.length)$('#nomidi').textContent='No note keyboards are connected.';
- const c=[U.mk3.out&&'Launch Control XL mk3',U.mk2.out&&'Launch Control XL mk2',...ks.filter(keyOn)].filter(Boolean);$('#conn').textContent=c.join(', ')||'No controllers found';say(c.length?'Ready.':'No controllers found. The mouse and computer keys work.');setTimeout(touch,150)}
+ const c=[U.mk3.out&&'Launch Control XL mk3',U.mk2.out&&'Launch Control XL mk2',LP.out&&'Launchpad Pro mk3',...ks.filter(keyOn)].filter(Boolean);$('#conn').textContent=c.join(', ')||'No controllers found';say(c.length?'Ready.':'No controllers found. The mouse and computer keys work.');setTimeout(touch,150)}
 /* optional MIDI clock: 24 ticks a beat, Start resets to beat 0 */
 let clk=null,clkPort='',beatTick=0,ticks=[],clkT,clkGo=false;try{clkPort=localStorage.getItem(OLD+'-clock')||''}catch{}
 const clkOff=()=>{clearTimeout(clkT);if(clk){clk=null;post({clk:null});touchUI()}beatTick=0;ticks=[]};
 /* MIDI Start restarts every pattern on the first beat, so they line up with the other program's bars */
 function onClock(b,t){if(b===0xFA){beatTick=0;ticks=[];clkGo=true}if(b!==0xF8)return;ticks.push(t);if(ticks.length>49)ticks.shift();
  if(ticks.length>12&&beatTick%6===0){const bpm=60000*(ticks.length-1)/24/(t-ticks[0]);if(bpm>10&&bpm<400){const ch=!clk||Math.abs(clk.bpm-bpm)>.5;clk={bpm,beat:beatTick/24};post(clkGo?{clk,reset:1,org:0}:{clk});clkGo=false;if(ch)touchUI()}}beatTick++;clearTimeout(clkT);clkT=setTimeout(clkOff,2000)}
-function wire(){for(const p of access.inputs.values())p.onmidimessage=p===U.mk3.in?e=>rx3(U.mk3,e.data):p===U.mk2.in?e=>rx2(U.mk2,e.data):!is3(p.name)&&!/^Launch Control XL/i.test(p.name)&&(keyOn(p.name)||p.name===clkPort)?e=>{const d=e.data,s=d[0]>>4;if(d[0]>=0xF8){if(p.name===clkPort)onClock(d[0],e.timeStamp||performance.now());return}if(!keyOn(p.name))return;if((d[0]&15)===9)return;if(s===9&&d[2])keyDown(d[1],d[2]);else if(s===8||s===9)keyUp(d[1]);if(s===14)post({bend:((d[2]<<7|d[1])-8192)/8192})}:null}
+function wire(){for(const p of access.inputs.values())p.onmidimessage=p===U.mk3.in?e=>rx3(U.mk3,e.data):p===U.mk2.in?e=>rx2(U.mk2,e.data):p===LP.in?e=>rxLP(e.data):!is3(p.name)&&!/^Launch Control XL/i.test(p.name)&&!isLP(p.name)&&(keyOn(p.name)||p.name===clkPort)?e=>{const d=e.data,s=d[0]>>4;if(d[0]>=0xF8){if(p.name===clkPort)onClock(d[0],e.timeStamp||performance.now());return}if(!keyOn(p.name))return;if((d[0]&15)===9)return;if(s===9&&d[2])keyDown(d[1],d[2]);else if(s===8||s===9)keyUp(d[1]);if(s===14)post({bend:((d[2]<<7|d[1])-8192)/8192})}:null}
 /* ---- computer keyboard ---- */
 const KK=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK','KeyO','KeyL','KeyP','Semicolon'];let oct=2;
 addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('select,input[type=text]'))return;const g=/^Digit([1-8])$/.exec(e.code);if(g){held.set('pc'+g[1],g[1]-1);return select(g[1]-1)}
@@ -756,7 +813,7 @@ $('#stuts').append(...RN.map((n,i)=>{const b=el('button','b rt',n);b.dataset.r=i
 const holdBtn=(b,dn,up)=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);dn()};b.onpointerup=b.onpointercancel=up;b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();dn()}};b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')up()};b.onblur=up};
 document.querySelectorAll('#stuts .b').forEach(b=>{const r=b.dataset.r==null?null:+b.dataset.r,src='b'+(r??'');b.title=r==null?'Hold to stutter at the chosen rate (N)':`Hold to stutter at ${RN[r]} (${RKN[r]}). It also becomes the rate for Stutter.`;holdBtn(b,()=>stut(src,true,r),()=>stut(src,false))});
 {const b=$('#frz');b.title='Hold to freeze (M)';holdBtn(b,()=>frz('b',true),()=>frz('b',false))}$('#jnext').onclick=()=>jSkip();$('#jour').title='Play through the scenes of this set (,)';$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
-addEventListener('pagehide',()=>{tx(U.mk3,[0x9F,0x0C,0]);store()});
+addEventListener('pagehide',()=>{tx(U.mk3,[0x9F,0x0C,0]);tx(LP,[...LPH,0x0E,0,0xF7]);store()});
 $('#morph').append(...TIMES.map((s,i)=>new Option(tname(s),i)));$('#morph').onchange=e=>setMorph(+e.target.value);
 const pushNames=()=>{save();if(!hwT)hwT=setTimeout(()=>{hwT=null;syncAll()},200)},enterBlurs=e=>{if(e.key==='Enter')e.target.blur()};
 $('#name').oninput=e=>{S().name=cleanName(e.target.value,FACT(sets[si].kind)[cur].name);pushNames()};$('#name').onblur=()=>touch();$('#name').onkeydown=enterBlurs;
