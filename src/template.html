@@ -152,7 +152,7 @@ const STW=['Up','Down','Up and down'],SRN=['Once','Every bar','Every 1/2','Every
 /* the chord progression: up to eight chords, each a degree of the scale (or Off) lasting a number of bars */
 const BARS=[1,2,3,4,6,8,12,16],ROMAN=['I','II','III','IV','V','VI','VII'],CK=R(8).map(i=>'c'+(i+1)),BK=R(8).map(i=>'b'+(i+1));
 CK.forEach((k,i)=>GP[k]=['Chord '+(i+1),i?0:1/7,x=>Math.round(x*7),y=>y?ROMAN[y-1]:'Off']);BK.forEach((k,i)=>GP[k]=['Bars '+(i+1),3/7,x=>BARS[Math.round(x*7)],y=>y+(y>1?' bars':' bar')]);
-Object.assign(GP,{phrase:['Phrase',1/3,x=>[4,8,16,32][Math.round(x*3)],y=>y+' bars'],meter:['Bar',2/5,x=>2+Math.round(x*5),y=>y+'/4'],favor:['Chord pull',.3,id,pct],move:['Transpose',.5,id,pct],dfollow:['Drones',1,x=>x>.5?1:0,y=>y?'Follow chord':'Hold'],sfollow:['Strings tune',0,x=>x>.5?1:0,y=>y?'To chord':'To scale'],});
+Object.assign(GP,{arr:['Arrange',0,id,x=>x<.05?'Off':`Build over ${Math.max(1,Math.round(x*4))} phrase${Math.max(1,Math.round(x*4))>1?'s':''}`+(x>=.7?', with breaks':'')],phrase:['Phrase',1/3,x=>[4,8,16,32][Math.round(x*3)],y=>y+' bars'],meter:['Bar',2/5,x=>2+Math.round(x*5),y=>y+'/4'],favor:['Chord pull',.3,id,pct],move:['Transpose',.5,id,pct],dfollow:['Drones',1,x=>x>.5?1:0,y=>y?'Follow chord':'Hold'],sfollow:['Strings tune',0,x=>x>.5?1:0,y=>y?'To chord':'To scale'],});
 const VK=Object.keys(VP),GK=Object.keys(GP);
 /* each page has three rows; a row is one control per voice, eight for the selected voice, or eight shared */
 const rowPer=k=>({n:VP[k][0],per:k}),rowV=(n,s)=>({n,v:s.split(' ')}),rowG=(n,s)=>({n,g:s.split(' ')});
@@ -169,9 +169,9 @@ const PAGES=[{n:'Voices',r:[stb(acd(rowPer('character'),0,'cut'),0,'cut'),dro(ro
  {n:'Voice pattern',sel:1,r:[stb(acd(drm(rowV('Rhythm','grid steps hits rot chance ratch swing tdrift'),'Rhythm','tmpl grid steps hits rot chance ratch swing'),'Rhythm','grid steps rot chance acch slch octv swing'),'Chord','pitch span nshape stn voic sub seed level'),stb(acd(drm(rowV('Notes','pitch span nshape change seed timbre sdec level'),'Groove','tdrift change seed fills accent timbre sdec level'),'Notes','pitch span nshape change seed tune envm level'),'Stab','character cut res envm sdec accent detune drive'),rowV('Modulation','rate depth shape mLevel mCut mTimbre mPitch mPan')]},
  {n:'Rhythm',r:[stb(drm(rowPer('steps'),0,'tmpl'),0,'stn'),stb(acd(drm(rowPer('hits'),0,'rot'),0,'acch'),0,'voic'),rowPer('grid')]},
  {n:'Notes',r:[drm(rowPer('pitch'),0,'tune'),drm(rowPer('span'),0,'timbre'),drm(rowPer('nshape'),0,'sdec')]},
- {n:'Harmony',r:[rowG('Chords',CK.join(' ')),rowG('Bars per chord',BK.join(' ')),rowG('Key and follow','root scale meter phrase favor move dfollow sfollow')]},
+ {n:'Harmony',r:[rowG('Chords',CK.join(' ')),rowG('Bars per chord',BK.join(' ')),rowG('Key and follow','root scale meter phrase arr favor move dfollow')]},
  {n:'Glitch',r:[rowPer('gsend'),rowG('Damage','gchance gslice gstut grev gpit gdrop gcrush gsmear'),rowG('Time and chaos','tempo loose rnd gtape ghold gfb wear gmix')]},
- {n:'Space',r:[rowG('Tuning and output','root scale tuning glide gdrift width lowcut master'),rowG('Filter, strings and delay','mcut mres sat symp dtime dfb dtone dmix'),rowG('Reverb','size decay damp shimmer rmod predelay freeze rmix')]},
+ {n:'Space',r:[rowG('Tuning and output','sfollow scale tuning glide gdrift width lowcut master'),rowG('Filter, strings and delay','mcut mres sat symp dtime dfb dtone dmix'),rowG('Reverb','size decay damp shimmer rmod predelay freeze rmix')]},
  {n:'Perform',perf:1,r:[rowG('Fill, strum, cascade','xfill xfrat xstrum xsdir xsrep xcasc xcrng xcway'),rowG('Stutter, stop, dive, echo','xdec xpitch xtape xspin xdive xdlow xecho xetime'),rowG('Octave, drop, wash, crush','xoup xdrop xpvel xdres xwash xbits xcrate xlvl')]}],LAST=PAGES.length-1,PERF=LAST,SPACE=LAST-1,HARM=PAGES.findIndex(p=>p.n==='Harmony'),MK2=[[0],[1,2],[3,4,5],[6,7,8]];
 /* ---- scenes ---- */
 const charMix=x=>{const p=x*4,i=Math.min(3,Math.floor(p)),f=p-i;return R(5).map(j=>j===i?Math.cos(f*Math.PI/2):j===i+1?Math.sin(f*Math.PI/2):0)};
@@ -278,7 +278,7 @@ const OLDN={starter:['Slow Dawn','Pure Just Tones','Foundry','Lush Cathedral','O
 /* a set's journey: for each scene, seconds to morph in and to hold (null skips it), and what happens after the last one */
 const HOLDS=[null,0,10,30,60,120,180,300,600,900,1200,1800,3600],MORPHS=[0,10,30,60,120,180,300,600,1200,1800],ENDS={repeat:'Repeat',stay:'Stay on the last scene',fade:'Fade out'};
 /* the starter set builds up from one voice, so its first two scenes are short; bar: scene changes wait for the next bar line */
-const JH={starter:[60,60]},newJ=(kind,sc)=>({hold:sc.map((s,i)=>kind!=='blank'&&/^Open slot/i.test(s.name)?null:JH[kind]?.[i]??180),morph:Array(8).fill(kind==='starter'?30:60),end:'repeat',bar:true});
+const JH={starter:[60,60]},newJ=(kind,sc)=>({hold:sc.map((s,i)=>kind!=='blank'&&/^Open slot/i.test(s.name)?null:JH[kind]?.[i]??180),morph:Array(8).fill(0),end:'repeat',bar:true});
 const cleanJ=(d,kind,sc)=>{const f=newJ(kind,sc),j=d.j;if(!j)return f;return{hold:f.hold.map((x,i)=>HOLDS.includes(j.hold?.[i])?j.hold[i]:x),morph:f.morph.map((x,i)=>MORPHS.includes(j.morph?.[i])?j.morph[i]:x),end:Object.hasOwn(ENDS,j.end)?j.end:'repeat',bar:typeof j.bar==='boolean'?j.bar:true}};
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
 const MAXSETS=30,newSet=(name,kind,id=newId())=>({id,made:Date.now(),name,kind,cur:0,scenes:FACT(kind),saved:Array(8).fill(null),j:newJ(kind,FACT(kind))});
@@ -562,7 +562,7 @@ $('#strec').onclick=()=>{if(stRec!=null){stRec=null;return touch()}const v=S().v
 $('#strest').onclick=()=>{const v=S().v[sel];if(stRec==null||!edOk(v))return;stPos=(stPos+1)%edLen(v);touch()};
 $('#stless').onclick=()=>edResize(-1);$('#stmore').onclick=()=>edResize(1);
 /* ---- mutate and undo: both travel over the morph time, like a scene change ---- */
-const undo=[],SAFE=new Set('pitch character vtype kind tmpl action level atk rel gsend root scale tuning glide lowcut master tempo freeze ghold gtape size gmix width meter dfollow sfollow'.split(' ').concat(GK.filter(k=>k[0]==='x'),DV,CK,BK));
+const undo=[],SAFE=new Set('arr pitch character vtype kind tmpl action level atk rel gsend root scale tuning glide lowcut master tempo freeze ghold gtape size gmix width meter dfollow sfollow'.split(' ').concat(GK.filter(k=>k[0]==='x'),DV,CK,BK));
 /* patterns change in their own steps: often a new seed and a hit or a turn more or less, now and then a new step count, rate or shape */
 function patMut(v,s){const r=Math.random,pm=()=>r()<.5?-1:1,by=()=>pm()*(1+Math.floor(r()*s));
  if(r()<.2+.12*s)v.seed=Math.floor(r()*128)/127;if(r()<.3+.1*s)v.hits=clamp(v.hits+by()/32,1/32,1);if(r()<.2+.1*s)v.rot=clamp(v.rot+by()/31);
