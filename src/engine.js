@@ -676,7 +676,8 @@ class Acid extends AudioWorkletProcessor{
    for(let i=0;i<8;i++)this.droneNote(i,this.gateOn&&this.on[i]&&this.T(i,'vtype')>.5?this.midiOf(this.lf[i]+this.droneOff(i)):-1)}
   this.beat+=bt*this.bps;
   this.glitch();
-  const g0=this.gate;this.gate=this.gateOn?Math.min(1,g0+bt/4):Math.max(0,g0-bt/6);
+  /* Start is instant, a groovebox not a drone; stopping still fades out over a few seconds */
+  const g0=this.gate;this.gate=this.gateOn?Math.min(1,g0+bt/.01):Math.max(0,g0-bt/6);
   /* the gate feeds the effects too, so fading out leaves the reverb to ring */
   const e0=g0*g0,de=(this.gate*this.gate-e0)/n;
   /* sound pads: one smoothed amount each. 1 dive, 2 echo send, 3 echo tail, 4 wash, 5 crush */
