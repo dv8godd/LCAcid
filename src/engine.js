@@ -130,7 +130,7 @@ class Acid extends AudioWorkletProcessor{
    /* for the step ring on the page: the pattern last played, the step it is on, and the step of the last note that sounded */st:8,h:0,r:0,pos:-1,lit:-1,litc:0,mk:-1}));
   /* per voice, the acid line: oscillator phase, pitch now and gliding to, gate left (samples), amp, filter and accent envelopes, whether the
      last note slides into the next, and the filter's four stages */
-  this.av=R_(8).map(()=>({ph:0,lf:0,tlf:0,gate:0,amp:0,fe:0,ae:0,acc:0,tie:0,kf:1,sl:0,y:new Float64Array(4),g:0,c:0,ph2:0,t1:0,t2:0}));
+  this.av=R_(8).map(()=>({ph:0,lf:0,tlf:0,gate:0,amp:0,fe:0,ae:0,acc:0,tie:0,kf:1,sl:0,y:new Float64Array(4),g:0,c:0,ph2:0,t1:0,t2:0,uph:Float64Array.from(R_(7),()=>Math.random()),phb:0,yR:new Float64Array(4),dL:new Float64Array(4),dR:new Float64Array(4),env:0}));
   /* each stab voice's chord: up to 6 notes, each two detuned oscillators (L and R), and its own filter per side */
   this.sv=R_(8).map(()=>({n:0,lf:new Float64Array(6),gn:new Float64Array(6),ph:new Float64Array(24),amp:0,tl:0,att:0,vel:0,gate:0,fe:0,ne:0,pe:0,acc:0,yL:new Float64Array(4),yR:new Float64Array(4),g:0,c:0}));
   this.notes=R_(8).map(()=>R_(NP).map(newNote));this.bz=R_(8).map(()=>new Float64Array(8));this.dc=R_(8).map(()=>new Float64Array(4));
@@ -226,7 +226,8 @@ class Acid extends AudioWorkletProcessor{
     plays louder, opens the filter further and closes it faster, and accents close together build up, like the
     accent circuit they come from. A note that slides keeps the gate open and glides into the next note's pitch
     instead of starting again. Drive, after this, is the distortion pedal ---- */
- acid(i,hits,a,b,m){const V=this.av[i],P=k=>this.P(i,k),y=V.y,tu=P('tune')/12+(P('fine')+this.bend*200)/1200+this.oupT;
+ acid(i,hits,a,b,m){const eng=Math.round(this.P(i,'aeng'));if(eng>0)return this.acidK(i,hits,a,b,m,eng);
+  const V=this.av[i],P=k=>this.P(i,k),y=V.y,tu=P('tune')/12+(P('fine')+this.bend*200)/1200+this.oupT;
   const sq=this.sq,wv=cl(P('character'),0,1),cut=P('cut')*Math.pow(2,sq*this.G('xsq')*2.5),res=P('res')*.68,sqz=cl(P('sqz')+sq*this.G('xsqr')*.6,0,1),em=P('envm')+sq*this.G('xsq')*.4,dec=Math.max(.05,P('sdec'))*(1+sq*.6),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
   /* two resonances: Resonance is a steady peak that never quite rings on its own, and Squelch is resonance that rides the
      filter envelope and the accents, the 303's wow, so it peaks as each note opens and is gone once the filter closes */
@@ -255,6 +256,46 @@ class Acid extends AudioWorkletProcessor{
    if(drv>.001){/* and after it, a full-band overdrive with a lopsided clip, its top rolled off, so the body stays and the mids grind */
     const cl_=(th(o*pg+.3)-th3)*.8;V.t1+=(cl_-V.t1)*kt;V.t2+=(V.t1-V.t2)*kt;o=o*(1-.6*drv)+V.t2*drv}
    a[k]+=o;b[k]+=o}
+  V.g=g;V.c=c;V.kq=kq;V.cmp=comp}
+ /* the Vintage and Modern engines. Origin above is the 303 as it was. These two are a denser, fatter line in the modern
+    acid-plugin mold: up to seven unison saws spread across the stereo field, a second oscillator up to two octaves either
+    way, a resonator that clips the oscillators before the filter, a driven ladder per side, then a three-band distortion
+    (lows held, mids ground hard, highs bitten) with Character from soft to hard, and Drive also squeezing the lot so it
+    stays thick. Vintage uses a slimmer pulse, a warmer filter and rolls off more of the top */
+ acidK(i,hits,a,b,m,eng){const V=this.av[i],P=k=>this.P(i,k),y=V.y,yR=V.yR,tu=P('tune')/12+(P('fine')+this.bend*200)/1200+this.oupT,mod=eng===2;
+  const sq=this.sq,wv=cl(P('character'),0,1),cut=P('cut')*Math.pow(2,sq*this.G('xsq')*2.5),res=P('res')*.68,sqz=cl(P('sqz')+sq*this.G('xsqr')*.6,0,1),em=P('envm')+sq*this.G('xsq')*.4,dec=Math.max(.05,P('sdec'))*(1+sq*.6),acA=P('accent'),mc=Math.pow(2,m*P('mCut')*3);
+  const kd=fall(dec),kda=fall(Math.min(dec,.22)),kg=1-Math.exp(-1/(.05*SR)),ka=1-Math.exp(-1/(.003*SR)),kr=Math.exp(-1/(.01*SR)),kas=Math.exp(-1/(.25*SR));
+  const U=Math.round(P('uni')),det=P('detune')*(U>1?1:0),spr=U>1?P('spread'):0,st=spr>.01,obl=P('obl'),obr=Math.pow(2,Math.round(P('obt'))/12),pw=mod?.5:.42;
+  const ur=[],ul=[],urr=[];for(let u=0;u<U;u++){const o=U>1?u/(U-1)*2-1:0;ur.push(Math.pow(2,o*det/1200));const an=(cl(o*spr,-1,1)+1)*Math.PI/4;ul.push(Math.cos(an));urr.push(Math.sin(an))}
+  const un=1.2/Math.sqrt(U),drv=P('drive'),ch=P('dchar'),og=(mod?1.6:1.25)+drv*5,ogn=1/th(og),fg=(mod?1.3:1.1)*(1+drv*1.5),fmax=mod?9000:6000;
+  /* three bands, split at 220 Hz and 2.2 kHz: the lows barely driven so the body stays, the mids hardest, the highs between */
+  const k1=1-Math.exp(-2*Math.PI*220/SR),k2=1-Math.exp(-2*Math.PI*2200/SR),kt=1-Math.exp(-2*Math.PI*(mod?8500:5000)/SR),gl=1+drv*2,gm=1+drv*drv*(mod?36:20),gh=1+drv*(mod?9:4),
+   hk=1+ch*3,nm=1/th(hk),bi=ch*.25,thb=th(bi),mix=Math.min(1,drv*2.5),cA=1-Math.exp(-1/(.004*SR)),cR=1-Math.exp(-1/(.09*SR)),cth=.7,crt=drv*.6,gain=1.6;
+  const dist=(x,d)=>{d[0]+=(x-d[0])*k1;d[1]+=(x-d[1])*k2;const lo=d[0],mi=d[1]-d[0],hi_=x-d[1];
+   const w=th(lo*gl*1.5)*.9+(th(mi*gm*hk+bi)-thb)*nm*.75+th(hi_*gh*hk)*nm*.35;d[2]+=(w-d[2])*kt;return x*(1-mix)+d[2]*mix};
+  let hi=0,g=V.g,c=V.c,kq=V.kq||0,comp=V.cmp||1;const ph=V.uph;
+  for(let k=0;k<N;k++){
+   while(hi<hits.length&&hits[hi][2]<=k){const h=hits[hi++],acc=h[1]>.95?1:0,glide=V.tie&&V.gate>0;V.tlf=h[0];if(!glide){V.lf=h[0];V.fe=1;V.kf=acc?kda:kd}
+    V.acc=acc;if(acc)V.ae=Math.min(1.35,V.ae*.5+1);V.gate=h[4];V.tie=h[3];V.sl=glide?1:0}
+   if(V.sl)V.lf+=(V.tlf-V.lf)*kg;
+   const d0=Math.min(.45,Math.pow(2,V.lf+tu)/SR);let L=0,Rr=0;
+   for(let u=0;u<U;u++){const dt=Math.min(.45,d0*ur[u]);let p=ph[u]+dt;if(p>=1)p-=1;ph[u]=p;const q=p-pw+(p<pw?1:0);
+    const o=(1-wv)*(2*p-1-blep(p,dt))+wv*.8*((p<pw?1:-1)+blep(p,dt)-blep(q,dt));L+=o*ul[u];Rr+=o*urr[u]}
+   L*=un;Rr*=un;if(!st){L=(L+Rr)*.7071;Rr=L}
+   if(obl>.001){const dt=Math.min(.45,d0*obr);let p=V.phb+dt;if(p>=1)p-=1;V.phb=p;const o=obl*(2*p-1-blep(p,dt));L+=o;Rr+=o}
+   /* the resonator: the oscillators clip before the filter */
+   L=th(L*og)*ogn;Rr=st?th(Rr*og)*ogn:L;
+   if(V.gate>0){V.gate--;V.amp+=(1-V.amp)*ka}else V.amp*=kr;
+   if(((c++)&7)===0){const fc=cl(cut*mc*Math.pow(2,em*V.fe*5+acA*V.acc*V.ae*V.fe*.9),25,fmax);g=1-Math.exp(-2*Math.PI*fc/SR);
+    const rq=Math.min(.94,res+sqz*Math.min(1,.15+.85*V.fe+.15*acA*V.acc*V.ae));kq=rq*4.1;comp=1+rq*1.3}
+   V.fe*=V.kf;V.ae*=kas;
+   let x=th((L-kq*y[3])*fg),s0=th(y[0]),s1=th(y[1]),s2=th(y[2]);y[0]+=g*(x-s0);y[1]+=g*(s0-s1);y[2]+=g*(s1-s2);y[3]+=g*(s2-th(y[3]));
+   const ag=comp*V.amp*(.62+.45*acA*V.acc)*gain;let oL=y[3]*ag,oR=oL;
+   if(st){x=th((Rr-kq*yR[3])*fg);s0=th(yR[0]);s1=th(yR[1]);s2=th(yR[2]);yR[0]+=g*(x-s0);yR[1]+=g*(s0-s1);yR[2]+=g*(s1-s2);yR[3]+=g*(s2-th(yR[3]));oR=yR[3]*ag}
+   oL=dist(oL,V.dL);oR=st?dist(oR,V.dR):oL;
+   /* Drive also squeezes: a quick compressor holds the level up as the distortion piles on */
+   const e=Math.max(Math.abs(oL),Math.abs(oR));V.env+=(e-V.env)*(e>V.env?cA:cR);const cg=V.env>cth?1/(1+(V.env/cth-1)*crt):1;
+   a[k]+=oL*cg;b[k]+=oR*cg}
   V.g=g;V.c=c;V.kq=kq;V.cmp=comp}
  /* ---- chord stab ---- */
  /* a chord stab, as voice i plays it: each hit sets a new chord (h[5]). Sound sweeps four stabs: a detuned saw stack (house and
