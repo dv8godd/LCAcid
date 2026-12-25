@@ -26,7 +26,7 @@ Above each column, a ring of steps shows the pattern and lights up as it plays.
 | | |
 |---|---|
 | **Drums** | Kick, snare, clap, closed and open hat, tom, rim, cowbell, conga, clave, shaker, crash and ride. All are synthesized, and each is modeled on eight machines: 808, 909, 606, 707, 626, Linn, Crushed and Hard (a hard techno kit, with a Rumble knob on the kick). Sound blends between them. |
-| **Acid** | A 303-style line: saw or square through a resonant four-pole filter, with env mod, accents that sweep the filter, slides and octave jumps. Any number of voices can be acid lines. |
+| **Acid** | An acid line with three engines. **Origin** is the classic 303: saw or square through a resonant four-pole filter. **Vintage** is denser and warmer. **Modern** is fat and aggressive, with up to seven unison saws spread in stereo, a second oscillator, a resonator before the filter and a three-band distortion. All three have env mod, Squelch, accents, slides and octave jumps. Any number of voices can be acid lines. |
 | **Stab** | A chord from the scene's progression, struck on each chord change. It sweeps from a detuned saw stack through a hollow square and a house organ to an orchestra hit. |
 | **Pluck and drone** | LCRain's plucks and LCDrone's drones, for when a track needs them |
 
