@@ -22,6 +22,7 @@ const TAB=4096,ST=new Float32Array(TAB+2);for(let i=0;i<TAB+2;i++)ST[i]=Math.sin
 const sn=p=>{p=(p-Math.floor(p))*TAB;const i=p|0;return ST[i]+(ST[i+1]-ST[i])*(p-i)};
 const th=x=>{if(x>3)return 1;if(x<-3)return -1;const q=x*x;return x*(27+q)/(27+9*q)};
 const SR=sampleRate,BL=4096,BM=BL-1,NP=6,FMIN=Math.max(25,SR/(BL-8)),cl=(x,a,b)=>x<a?a:x>b?b:x;
+const RUM_D=Math.round(SR*.047),RUM_A=[Math.round(SR*.0126),Math.round(SR*.0051)],RUM_K=1-Math.exp(-2*Math.PI*120/SR);
 /* smooths the corners of a saw or square so they don't alias */
 const blep=(t,d)=>{if(t<d){t/=d;return t+t-t*t-1}if(t>1-d){t=(t-1)/d;return t*t+t+t+1}return 0};
 const saw=(p,d)=>2*p-1-blep(p,d),pow2=n=>{let s=1;while(s<n)s*=2;return s};
@@ -100,9 +101,16 @@ Object.assign(DM2,{
   {mf:7500,ms:1.55,tm:1.6,am:.3,nf:6500,nh:1,tn:1.6,an:.85},{mf:8000,ms:1.5,tm:1.5,am:.3,nf:7000,nh:1,tn:1.5,an:.8,cr:.2},{mf:7000,ms:1.7,tm:1.8,am:.3,nf:6000,nq:.7,nh:1,tn:1.8,an:.85,cr:.35}),
  ride:dm({mf:5000,mq:1.5,mh:.3,ms:1.6,tm:1.2,am:.8,nf:9000,nh:1,tn:.6,an:.2},{mf:6000,mq:1.4,mh:.3,ms:1.9,tm:1.4,am:.55,nf:8000,nh:1,tn:.9,an:.4},{mf:6500,mq:1.4,mh:.4,ms:1.7,tm:.9,am:.7,nf:9000,nh:1,tn:.5,an:.2},
   {mf:5500,mq:1.5,mh:.3,ms:2.1,tm:1.3,am:.5,nf:8000,nh:1,tn:.8,an:.45},{mf:5500,mq:1.5,mh:.3,ms:2,tm:1.2,am:.5,nf:8000,nh:1,tn:.8,an:.45,cr:.2},{mf:5000,mq:1.6,mh:.3,ms:2.2,tm:1.3,am:.5,nf:7000,nh:1,tn:.9,an:.45,cr:.35})});
-/* seven machines in the order the Sound knob sweeps them: 808, 909, 606, 707, 626, LinnDrum, Crushed (a 909 through a bit crusher) */
+/* machines in the order the Sound knob sweeps them: 808, 909, 606, 707, 626, LinnDrum, Crushed (a 909 through a bit crusher) */
 for(const k of Object.keys(DM2)){const a=DM[k]?[...DM[k],...DM2[k]]:DM2[k];DM[k]=[...a,{...a[1],sat:a[1].sat+.25,cr:1}]}
-const NM=7,mweights=x=>{const p=cl(x,0,1)*(NM-1),i=Math.min(NM-2,Math.floor(p)),f=p-i,w=new Array(NM).fill(0);w[i]=Math.cos(f*Math.PI/2);w[i+1]=Math.sin(f*Math.PI/2);return w};
+/* and an eighth, Hard, for hard techno: a long, heavily driven kick with a hard click, a crunchy clap and snare, tight hats.
+   The kick's Rumble knob adds the rolling, distorted low tail between kicks */
+const HARD={kick:{f0:300,f1:48,ps:.045,ta:.75,aa:1.1,an:.12,nf:2500,nh:1,tn:.02,ac:.75,cf:.6,sat:1.3},
+ snare:{f0:210,f1:180,ps:.02,ta:.12,aa:.6,fb:400,tb:.06,ab:.2,nf:4000,nq:.6,nh:.7,tn:.22,an:.9,ac:.35,cf:.6,sat:.6},
+ clap:{nf:1500,nq:1.3,nh:.15,tn:.3,an:1.4,nb:3,sat:.6},ch:{mf:11000,ms:1.4,tm:.035,am:.5,nf:10000,nh:1,tn:.035,an:1,sat:.3},
+ oh:{mf:10000,ms:1.4,tm:.3,am:.45,nf:9000,nh:1,tn:.28,an:1,sat:.35}};
+for(const k of Object.keys(DM))DM[k].push(HARD[k]?{...DZ,...HARD[k]}:{...DM[k][1],sat:DM[k][1].sat+.4});
+const NM=8,mweights=x=>{const p=cl(x,0,1)*(NM-1),i=Math.min(NM-2,Math.floor(p)),f=p-i,w=new Array(NM).fill(0);w[i]=Math.cos(f*Math.PI/2);w[i+1]=Math.sin(f*Math.PI/2);return w};
 /* General MIDI drum notes, for the MIDI file */
 const GM=[0,36,38,39,42,46,45,37,56,0,63,75,70,49,51,0];
 /* the values of drum kind dk for machine weights w (one for each machine, any scale) */
@@ -133,7 +141,7 @@ class Acid extends AudioWorkletProcessor{
   this.av=R_(8).map(()=>({ph:0,lf:0,tlf:0,gate:0,amp:0,fe:0,ae:0,acc:0,tie:0,kf:1,sl:0,y:new Float64Array(4),g:0,c:0,ph2:0,t1:0,t2:0}));
   /* each stab voice's chord: up to 6 notes, each two detuned oscillators (L and R), and its own filter per side */
   this.sv=R_(8).map(()=>({n:0,lf:new Float64Array(6),gn:new Float64Array(6),ph:new Float64Array(24),amp:0,tl:0,att:0,vel:0,gate:0,fe:0,ne:0,pe:0,acc:0,yL:new Float64Array(4),yR:new Float64Array(4),g:0,c:0}));
-  this.notes=R_(8).map(()=>R_(NP).map(newNote));this.bz=R_(8).map(()=>new Float64Array(8));this.dc=R_(8).map(()=>new Float64Array(4));
+  this.notes=R_(8).map(()=>R_(NP).map(newNote));this.bz=R_(8).map(()=>new Float64Array(8));this.rum=R_(8).map(()=>({b:new Float32Array(8192),w:0,a:[new Float32Array(2048),new Float32Array(2048)],ai:[0,0],lp:0,l1:0,l2:0,e:0}));this.dc=R_(8).map(()=>new Float64Array(4));
   this.out=R_(8).map(()=>new Float32Array(N));this.pk=new Float32Array(8);this.bus=new Float64Array(8);this.quiet=new Uint8Array(8);
   this.pa=new Float32Array(N);this.pb=new Float32Array(N);this.vL=new Float32Array(N);this.vR=new Float32Array(N);
   this.L=new Float32Array(N);this.R=new Float32Array(N);this.F=new Float32Array(N);this.A=new Float32Array(N);this.B=new Float32Array(N);
@@ -494,6 +502,7 @@ class Acid extends AudioWorkletProcessor{
   /* then the voice as a whole: ring from its neighbor, fold, drive, the body, level and pan. Drive on a drum hits harder and
      keeps more of its level, for industrial kicks and snares */
   const kd_=Math.round(this.T(i,'kind')),nb=P('nb'),Nb=this.out[(i+7)%8],fo=P('fold'),fg=1+fo*6,dm_=kd_>0&&kd_!==AK&&kd_!==SK,dv=kd_===AK||kd_===SK?0:P('drive'),dg=1+dv*dv*(dm_?26:14),dn=1/Math.pow(dg,dm_?.3:.65),out=this.out[i],dc=this.dc[i];
+  const ru=kd_===1?P('rumble'):0,RB=this.rum[i];
   const body=P('body'),wet=Math.min(1,body*6),z=this.bz[i];let c1=0,c2=0,c3=0,e1=0,e2=0,e3=0;
   if(wet>.001){const f1=900*Math.pow(120/900,body),f2=f1*2.27,K=.35,g1=Math.tan(Math.PI*f1/SR),g2=Math.tan(Math.PI*f2/SR);c1=1/(1+g1*(g1+K));c2=g1*c1;c3=g1*c2;e1=1/(1+g2*(g2+K));e2=g2*e1;e3=g2*e2}
   const lv=P('level'),g=lv*lv*.55*(1-depth*P('mLevel')*(.5-.5*V.m)),pan=cl(P('pan')+m*P('mPan'),-1,1),an=(pan+1)*Math.PI/4,gl=Math.cos(an)*g*1.41,gr=Math.sin(an)*g*1.41,L=this.vL,R=this.vR;
@@ -501,6 +510,12 @@ class Acid extends AudioWorkletProcessor{
    if(nb>.001){const q=Nb[k]*3.2*nb;l=l*(1-nb)+l*q;r=r*(1-nb)+r*q}
    if(fo>.001){l=l*(1-fo)+Math.sin(l*fg)*.7*fo;r=r*(1-fo)+Math.sin(r*fg)*.7*fo}
    if(dv>.001){l=th(l*dg)*dn;r=th(r*dg)*dn}
+   if(ru>.001){/* rumble: the kick through a short, dark reverb, distorted, filtered to the sub, and ducked by the kick itself, so
+     it rolls in the gaps between kicks */
+    const x=(l+r)*.5,B=RB.b,w=RB.w,M=B.length-1,rd=B[(w-RUM_D)&M];let fbk=RB.lp+=(rd-RB.lp)*.35;
+    let u=x+fbk*.72;for(let j=0;j<2;j++){const A=RB.a[j],L_=RUM_A[j],wi=RB.ai[j],o=A[(wi-L_)&2047];const v=u+o*.6;A[wi&2047]=v;u=o-v*.6;RB.ai[j]=wi+1}
+    B[w&M]=u;RB.w=w+1;let y=th(u*(3+ru*6));RB.l1+=(y-RB.l1)*RUM_K;RB.l2+=(RB.l1-RB.l2)*RUM_K;
+    const e=Math.abs(x);RB.e+=(e-RB.e)*(e>RB.e?.05:.0004);const q=RB.l2*ru*2.2/(1+RB.e*14);l+=q;r+=q}
    if(wet>.001){/* two resonances, from a small box up high to a large hollow body down low */
     for(let ch=0;ch<2;ch++){const x=ch?r:l,q=ch*4;let v3=x-z[q+1],v1=c1*z[q]+c2*v3,v2=z[q+1]+c2*z[q]+c3*v3;z[q]=2*v1-z[q];z[q+1]=2*v2-z[q+1];const b1=v1;
      v3=x-z[q+3];v1=e1*z[q+2]+e2*v3;v2=z[q+3]+e2*z[q+2]+e3*v3;z[q+2]=2*v1-z[q+2];z[q+3]=2*v2-z[q+3];const y=x*(1-.35*wet)+wet*(b1+v1*.7)*.55;if(ch)r=y;else l=y}}

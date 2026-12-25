@@ -15,7 +15,7 @@ Use Chrome or Edge on a Mac or PC. Press **Start**, allow MIDI, and the first sc
 Every column is a voice, with three knobs, a fader, and buttons to bring it in or select it. The Launch Control XL has the same layout, so you can play without looking at the screen. In the scenes, the first six columns are drums and the last two are synth lines.
 
 On the main page the knobs are **Sound**, **Chance** and **Change**.
-- **Sound** sweeps a drum through seven machines. On an acid line or stab, this knob is the filter.
+- **Sound** sweeps a drum through eight machines. On an acid line or stab, this knob is the filter.
 - **Chance** makes the voice busier or sparser.
 - **Change** goes from a loop that repeats exactly to one that keeps rewriting itself.
 
@@ -25,7 +25,7 @@ Above each column, a ring of steps shows the pattern and lights up as it plays.
 
 | | |
 |---|---|
-| **Drums** | Kick, snare, clap, closed and open hat, tom, rim, cowbell, conga, clave, shaker, crash and ride. All are synthesized, and each is modeled on seven machines: 808, 909, 606, 707, 626, Linn and Crushed. Sound blends between them. |
+| **Drums** | Kick, snare, clap, closed and open hat, tom, rim, cowbell, conga, clave, shaker, crash and ride. All are synthesized, and each is modeled on eight machines: 808, 909, 606, 707, 626, Linn, Crushed and Hard (a hard techno kit, with a Rumble knob on the kick). Sound blends between them. |
 | **Acid** | A 303-style line: saw or square through a resonant four-pole filter, with env mod, accents that sweep the filter, slides and octave jumps. Any number of voices can be acid lines. |
 | **Stab** | A chord from the scene's progression, struck on each chord change. It sweeps from a detuned saw stack through a hollow square and a house organ to an orchestra hit. |
 | **Pluck and drone** | LCRain's plucks and LCDrone's drones, for when a track needs them |
