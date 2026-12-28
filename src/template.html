@@ -109,7 +109,8 @@ const HUES=['#ff5a4f','#ff9838','#f5d33f','#7ed957','#37d6b0','#4aa8ff','#8f7bff
 /* a pluck voice blends five pluck sounds and a drone voice LCDrone's five sources, both from the same five settings */
 const PLN=['String','Tine','Glass','Analog','Broken'],PLC=['#9fe3ff','#f5d33f','#b57bff','#ffab3d','#c8ff3d'],PLK=['p_string','p_tine','p_glass','p_analog','p_broken'];
 /* a pluck voice whose Instrument is a drum plays it instead, and its Sound knob blends five drum machines */
-const KINDS=['Pluck','Kick','Snare','Clap','Closed hat','Open hat','Tom','Rim','Cowbell','Acid','Conga','Clave','Shaker','Crash','Ride','Stab'],KSH=['','Kick','Snare','Clap','Hat','Open','Tom','Rim','Bell','Acid','Conga','Clave','Shaker','Crash','Ride','Stab'],NK=KINDS.length-1,AKI=KINDS.indexOf('Acid'),SKI=KINDS.indexOf('Stab'),AWN=['Saw','Saw','Saw/Square','Square','Square'],SWN=['Saw','Square','Organ','Orch hit'],DRN=['808','909','606','707','626','Linn','Crushed'],DRC=['#ff8a3d','#f5e400','#9fe3ff','#ff6ad5','#b57bff','#37d6b0','#c8ff3d'];
+const AEN=['Origin','Vintage','Modern'];
+const KINDS=['Pluck','Kick','Snare','Clap','Closed hat','Open hat','Tom','Rim','Cowbell','Acid','Conga','Clave','Shaker','Crash','Ride','Stab'],KSH=['','Kick','Snare','Clap','Hat','Open','Tom','Rim','Bell','Acid','Conga','Clave','Shaker','Crash','Ride','Stab'],NK=KINDS.length-1,AKI=KINDS.indexOf('Acid'),SKI=KINDS.indexOf('Stab'),AWN=['Saw','Saw','Saw/Square','Square','Square'],SWN=['Saw','Square','Organ','Orch hit'],DRN=['808','909','606','707','626','Linn','Crushed','Hard'],DRC=['#ff8a3d','#f5e400','#9fe3ff','#ff6ad5','#b57bff','#37d6b0','#c8ff3d','#ff2a2a'];
 /* grooves: a drum pattern of sixteen steps, X an accent, x a hit, g a ghost note. Euclid uses Steps and Hits instead */
 const TPL=[['Euclid',''],['Four on the floor','X...X...X...X...'],['Kick and push','X...X...X...X.x.'],['Electro kick','X.....x...X.....'],['Broken kick','X..x..X...X..x..'],
  ['Backbeat','....X.......X...'],['Backbeat, ghosts','....X..g.g..X..g'],['Offbeat','..X...X...X...X.'],['Eighths','X.x.X.x.X.x.X.x.'],['Sixteenths','XxxxXxxxXxxxXxxx'],
@@ -132,7 +133,7 @@ const VP={pitch:['Pitch',.4,id],character:['Sound',.25,id],timbre:['Tone',.45,id
  atk:['Fade in',.62,exp(.05,60),sec],rel:['Fade out',.65,exp(.05,60),sec],mLevel:['Mod: level',.35,id,pct],mCut:['Mod: filter',.45,id,pct],mTimbre:['Mod: timbre',.4,id,pct],mPitch:['Mod: pitch',0,id,pct],mPan:['Mod: pan',.35,id,pct],
  rate:['Rate',.26,exp(1/600,1000),per],depth:['Depth',.5,id,pct],shape:['Shape',0,id,near(SHAPES)],
  broken:['Broken',0,id,pct],nb:['Neighbor',0,id,pct],nbm:['Nbr: FM/ring',.3,id,x=>x<.02?'FM':x>.98?'Ring':pct(x)],gsend:['Glitch send',1,id,pct],
- sdec:['Decay',.5,exp(.03,12),sec],pick:['Pick',.5,id,pct],body:['Body',0,id,x=>x<.01?'None':x<.3?'Small box':x<.7?'Medium':'Large wood'],spread:['Spread',.25,id,pct],vtype:['Type',0,x=>x>.5?1:0,y=>y?'Drone':'Pattern'],kind:['Instrument',0,x=>Math.round(x*NK),y=>KINDS[y]],fills:['Fills',0,id,pct],envm:['Env mod',.55,id,pct],sqz:['Squelch',.3,id,pct],accent:['Accent',.6,id,pct],acch:['Accents',.3,id,pct],slch:['Slides',.2,id,pct],octv:['Octave jumps',.15,id,pct],stn:['Notes',.5,x=>1+Math.round(x*4),y=>y+(y>1?' notes':' note')],voic:['Voicing',0,x=>x>.5?1:0,y=>y?'Open':'Close'],tune:['Tune',.5,x=>(x-.5)*24,y=>Math.abs(y)<.05?'0 st':(y>0?'+':'')+y.toFixed(1)+' st'],
+ sdec:['Decay',.5,exp(.03,12),sec],pick:['Pick',.5,id,pct],body:['Body',0,id,x=>x<.01?'None':x<.3?'Small box':x<.7?'Medium':'Large wood'],spread:['Spread',.25,id,pct],vtype:['Type',0,x=>x>.5?1:0,y=>y?'Drone':'Pattern'],kind:['Instrument',0,x=>Math.round(x*NK),y=>KINDS[y]],fills:['Fills',0,id,pct],envm:['Env mod',.55,id,pct],sqz:['Squelch',.3,id,pct],rumble:['Rumble',0,id,pct],aeng:['Engine',1,x=>Math.round(x*2),y=>AEN[y]],uni:['Unison',0,x=>1+Math.round(x*6),y=>y>1?y+' voices':'Off'],obl:['Osc B',0,id,pct],obt:['Osc B tune',.5,x=>Math.round((x-.5)*48),y=>y?(y>0?'+':'')+y+' st':'0 st'],dchar:['Character',.5,id,x=>(x<.34?'Soft ':x<.67?'Tube ':'Hard ')+pct(x)],accent:['Accent',.6,id,pct],acch:['Accents',.3,id,pct],slch:['Slides',.2,id,pct],octv:['Octave jumps',.15,id,pct],stn:['Notes',.5,x=>1+Math.round(x*4),y=>y+(y>1?' notes':' note')],voic:['Voicing',0,x=>x>.5?1:0,y=>y?'Open':'Close'],tune:['Tune',.5,x=>(x-.5)*24,y=>Math.abs(y)<.05?'0 st':(y>0?'+':'')+y.toFixed(1)+' st'],
  /* the pattern: when the voice plays */
  tmpl:['Groove',0,x=>Math.round(x*(TPL.length-1)),y=>TPL[y][0]],grid:['Rate',4/9,x=>GRIDS[Math.round(x*9)][1],y=>GRIDS.find(g=>g[1]===y)[0]],steps:['Steps',7/31,x=>1+Math.round(x*31),y=>y+' steps'],hits:['Hits',5/32,x=>Math.round(x*32),y=>y+' hits'],rot:['Rotate',0,x=>Math.round(x*31),y=>y?'+'+y:'None'],
  chance:['Chance',.85,id,pct],ratch:['Ratchet',0,id,pct],swing:['Swing',0,id,x=>x<.01?'Straight':Math.round(50+x*25)+'%'],tdrift:['Drift',.1,id,pct],
@@ -168,7 +169,7 @@ const acd=(r,n,s)=>Object.assign(r,s.includes(' ')?{an:n,a:s.split(' ')}:{pa:s})
 /* and on a chord stab (b, pb and bn) */
 const stb=(r,n,s)=>Object.assign(r,s.includes(' ')?{bn:n,b:s.split(' ')}:{pb:s});
 const PAGES=[{n:'Voices',r:[stb(acd(rowPer('character'),0,'cut'),0,'cut'),dro(rowPer('chance'),0,'timbre'),dro(rowPer('change'),0,'cut')]},
- {n:'Voice sound',sel:1,r:[stb(acd(drm(dro(rowV('Pluck','character timbre sdec pick body spread res detune'),'Sources','character pure warm lush dark broken sub noise'),'Drum','character kind tune timbre sdec pick drive level'),'Acid','character cut res sqz envm sdec accent drive'),'Stab','character cut res envm sdec accent drive level'),stb(acd(drm(dro(rowV('Sounds','pure warm lush dark broken drive fold drift'),'Shape','timbre fold cut res drive fm nb nbm'),'Feel','accent fills swing ratch fold body nb spread'),'Line','pitch span nshape acch slch octv tune level'),'Chord','stn voic sub detune pitch span tune fine'),stb(acd(drm(dro(rowV('Type and place','vtype kind fine pan send nb sub noise'),'Type and place','vtype fine detune drift pan atk rel send'),'Type and place','vtype kind tune pan spread send gsend level'),'Type and place','vtype kind pan send gsend fold body nb'),'Type and place','vtype kind pan send gsend fold body nb')]},
+ {n:'Voice sound',sel:1,r:[stb(acd(drm(dro(rowV('Pluck','character timbre sdec pick body spread res detune'),'Sources','character pure warm lush dark broken sub noise'),'Drum','character kind tune timbre sdec pick drive rumble'),'Acid','character cut res sqz envm sdec accent drive'),'Stab','character cut res envm sdec accent drive level'),stb(acd(drm(dro(rowV('Sounds','pure warm lush dark broken drive fold drift'),'Shape','timbre fold cut res drive fm nb nbm'),'Feel','accent fills swing ratch fold body nb spread'),'Engine','aeng uni detune spread obl obt dchar level'),'Chord','stn voic sub detune pitch span tune fine'),stb(acd(drm(dro(rowV('Type and place','vtype kind fine pan send nb sub noise'),'Type and place','vtype fine detune drift pan atk rel send'),'Type and place','vtype kind tune pan spread send gsend level'),'Type and place','vtype kind pan send gsend fold body nb'),'Type and place','vtype kind pan send gsend fold body nb')]},
  {n:'Voice pattern',sel:1,r:[stb(acd(drm(rowV('Rhythm','grid steps hits rot chance ratch swing tdrift'),'Rhythm','tmpl grid steps hits rot chance ratch swing'),'Rhythm','grid steps rot chance acch slch octv swing'),'Chord','pitch span nshape stn voic sub seed level'),stb(acd(drm(rowV('Notes','pitch span nshape change seed timbre sdec level'),'Groove','tdrift change seed fills accent timbre sdec level'),'Notes','pitch span nshape change seed tune envm level'),'Stab','character cut res envm sdec accent detune drive'),rowV('Modulation','rate depth shape mLevel mCut mTimbre mPitch mPan')]},
  {n:'Rhythm',r:[stb(drm(rowPer('steps'),0,'tmpl'),0,'stn'),stb(acd(drm(rowPer('hits'),0,'rot'),0,'acch'),0,'voic'),rowPer('grid')]},
  {n:'Notes',r:[drm(rowPer('pitch'),0,'tune'),drm(rowPer('span'),0,'timbre'),drm(rowPer('nshape'),0,'sdec')]},
@@ -201,7 +202,7 @@ const RAIN={semi:[24,19,12,0,31,36,16,0],character:[.25,.5,0,.04,.3,.55,0,.2],gr
  vtype:[0,0,0,0,0,0,0,1],atk:.75,rel:.7,cut:.5};
 const RAING={rootNote:41,scale:SC('Major'),tempo:BPM(84),rmix:.42,decay:REV(5),dmix:.16,dtime:DT('1/8.'),dfb:.4,symp:.15,favor:.35,move:.4};
 /* the voices of a drone: semis, sources mixed by the Sound knob (Pure 0, Warm .25, Lush .5, Dark .75, Broken 1) */
-const FACT=kind=>kind==='lab'?LAB():kind==='blank'?R(8).map(i=>OPEN(i+1)):[
+const FACT=kind=>kind==='hard'?HARDSET():kind==='lab'?LAB():kind==='blank'?R(8).map(i=>OPEN(i+1)):[
  /* six drums: a 909 kick, clap and hats over an 808 snare full of ghost notes and an 808 cowbell. Sound sweeps 808, 909, 606, 707, 626, Linn and Crushed */
  mk('First Beat',{rootNote:41,scale:SC('Minor'),tempo:BPM(124),rmix:.14,decay:REV(1.4),size:.35,damp:.5,dmix:.08,dtime:DT('1/8.'),dfb:.3,dtone:.45,sat:.2,...CH([1,8])},
   {on:ON('11111100'),kind:KD(['Kick','Clap','Closed hat','Open hat','Snare','Cowbell','Pluck','Pluck']),tmpl:GV(['Four on the floor','Backbeat','Sixteenths','Offbeat','Backbeat, ghosts','Syncopated','Euclid','Euclid']),
@@ -255,7 +256,36 @@ const AH=(name,g,d,s,v={})=>mk(name,{rmix:.16,decay:REV(1.6),size:.4,damp:.5,dmi
   fills:[0,.4,.1,.2,0,.3,0,0],accent:.65,nshape:SH(['Up','Up','Up','Up','Up','Up','Wander','Random']),span:NOTE()([1,1,1,1,1,1,6,5]),seed:SEED([1,1,1,1,1,1,13,71]),
   swing:0,tdrift:[.02,.02,.02,.03,.04,.04,0,0],timbre:.47,sdec:DECS([.65,.6,.6,.5,.5,.6,.35,.32]),
   cut:[.62,.62,.62,.62,.62,.62,at(40,16000,450),at(40,16000,2200)],res:[.15,.15,.15,.15,.15,.15,.7,.3],envm:[.55,.55,.55,.55,.55,.55,.55,.72],acch:.3,slch:.25,octv:.12,stn:.75,detune:.45,sub:.2,
-  drive:[.3,.2,.15,.1,.1,.15,.6,.45],level:[.9,.72,.6,.52,.5,.5,.66,.62],pan:[.5,.5,.5,.6,.4,.66,.5,.5],send:[.05,.2,.2,.1,.12,.2,.15,.4],gsend:0,...v});
+  drive:[.3,.2,.15,.1,.1,.15,.6,.45],level:[.9,.72,.6,.52,.5,.5,.66,.62],pan:[.5,.5,.5,.6,.4,.66,.5,.5],send:[.05,.2,.2,.1,.12,.2,.15,.4],gsend:0,
+  uni:[0,0,0,0,0,0,2/6,0],spread:[.25,.25,.25,.25,.25,.25,.55,.25],detune:[.35,.35,.35,.35,.35,.35,.5,.45],...v});
+/* a hard acid scene: the drums kept to what drives it, a Hard kick with Rumble on four, a clap, an offbeat open hat and quiet
+   sixteenths, then three acid lines on 5, 6 and 8 and a stab on 7. v overrides any of it */
+const HT=(name,g,v={})=>mk(name,{scale:SC('Minor'),phrase:1/3,rmix:.12,decay:REV(1.5),size:.4,damp:.55,dmix:.12,dtime:DT('1/8.'),dfb:.35,dtone:.4,sat:.35,favor:.25,...g},
+ {on:ON('11111100'),kind:KD(['Kick','Clap','Open hat','Closed hat','Acid','Acid','Stab','Acid']),tmpl:GV(['Four on the floor','Backbeat','Offbeat','Sixteenths','Euclid','Euclid','Euclid','Euclid']),
+  character:[...MC(['Hard','Hard','Hard','Hard']),0,0,.25,1],semi:[0,0,0,0,12,0,24,24],grid:RT(Array(8).fill('1/16')),steps:STP(Array(8).fill(16)),hits:HIT([4,4,4,4,4,4,3,4]),
+  chance:[1,1,.95,.8,.75,.55,.8,.6],change:[.02,.03,.05,.15,.1,.12,.1,.12],fills:[0,.2,0,.2,0,0,0,0],accent:.6,nshape:SH(['Up','Up','Up','Up','Random','Wander','Random','Wander']),
+  span:NOTE()([1,1,1,1,6,4,3,7]),seed:SEED([1,1,1,1,13,71,29,45]),swing:0,tdrift:0,timbre:[.45,.5,.5,.5,.45,.45,.45,.45],sdec:DECS([.7,.6,.5,.45,.35,.3,.5,.3]),
+  cut:[.62,.62,.62,.62,at(40,16000,420),at(40,16000,300),at(40,16000,2200),at(40,16000,650)],res:[.15,.15,.15,.15,.55,.45,.3,.5],sqz:[.3,.3,.3,.3,.3,.2,.3,.35],
+  envm:[.55,.55,.55,.55,.6,.5,.7,.6],acch:.28,slch:.25,octv:.12,stn:.5,voic:1,detune:[.35,.35,.35,.35,.5,.4,.45,.45],sub:.2,
+  aeng:1,uni:[0,0,0,0,2/6,0,0,0],spread:[.25,.25,.25,.25,.6,.25,.25,.4],dchar:.55,rumble:[.55,0,0,0,0,0,0,0],
+  drive:[.45,.35,.2,.15,.65,.75,.5,.6],level:[.92,.55,.48,.36,.66,.6,.48,.55],pan:[.5,.5,.5,.6,.5,.5,.5,.5],send:[.03,.18,.12,.08,.12,.06,.35,.15],gsend:0,...v});
+const HARDSET=()=>[
+ /* the start: a hard kick rolling with rumble under one fat Modern line */
+ HT('Hard Acid',{rootNote:33,tempo:BPM(145),...CH([1,8])}),
+ /* the line up front: five unison saws, Osc B an octave down, a Vintage line answering underneath */
+ HT('Acid King',{rootNote:29,tempo:BPM(140),arr:.6,...CH([1,4],[6,4])},{on:ON('11111101'),uni:[0,0,0,0,4/6,0,0,0],obl:[0,0,0,0,.5,0,0,0],obt:[.5,.5,.5,.5,.25,.5,.5,.5],aeng:[1,1,1,1,1,1,1,.5],drive:[.45,.35,.2,.15,.7,.75,.5,.55]}),
+ /* mostly kick and rumble, one dark line low */
+ HT('Rumble Floor',{rootNote:28,scale:SC('Phrygian'),tempo:BPM(150),...CH([1,4],[2,4])},{on:ON('10111100'),rumble:[.85,0,0,0,0,0,0,0],drive:[.6,.35,.2,.15,.55,.85,.5,.6],chance:[1,1,.95,.7,.55,.65,.8,.6],level:[.95,.5,.45,.34,.55,.66,.45,.5]}),
+ /* two lines locked together, with a hard stab on the chord changes */
+ HT('Warehouse',{rootNote:38,tempo:BPM(145),arr:.8,...CH([1,4],[6,2],[7,2])},{on:ON('11111110'),seed:SEED([1,1,1,1,5,88,17,45])}),
+ /* everything hot: the kick driven to breaking, the line hard and screaming */
+ HT('Schranz',{rootNote:36,tempo:BPM(155),sat:.5,...CH([1,8])},{drive:[.85,.5,.3,.2,1,.8,.5,.6],dchar:.9,rumble:[.7,0,0,0,0,0,0,0],uni:[0,0,0,0,3/6,0,0,0],sqz:[.3,.3,.3,.3,.45,.2,.3,.35]}),
+ /* the 303 as it was beside the Modern engine: Origin up top, Modern low */
+ HT('Twin 303',{rootNote:31,tempo:BPM(138),...CH([1,4],[4,4])},{aeng:[1,1,1,1,0,1,1,1],uni:0,res:[.15,.15,.15,.15,.75,.45,.3,.5],drive:[.45,.35,.2,.15,.5,.8,.5,.6]}),
+ /* hard trance acid: building and breaking, a wide line and the stab ringing */
+ HT('Hard Trance',{rootNote:33,tempo:BPM(150),arr:.9,rmix:.2,...CH([1,4],[6,4],[3,4],[7,4])},{on:ON('11111110'),uni:[0,0,0,0,6/6,0,0,0],spread:[.25,.25,.25,.25,.85,.25,.25,.4],send:[.03,.18,.12,.08,.25,.06,.4,.15]}),
+ /* just the kick and one line, to play live */
+ HT('Bare Acid',{rootNote:33,tempo:BPM(142),...CH([1,8])},{on:ON('10001000'),chance:[1,1,.95,.8,.85,.55,.8,.6]})];
 const LAB=()=>[
  /* Chicago: an 808 jacking under one saw line and a plucked answer */
  AH('Chicago Jack',{rootNote:36,scale:SC('Minor'),tempo:BPM(122),phrase:1/3,...CH([1,8])},
@@ -302,23 +332,23 @@ const cleanJ=(d,kind,sc)=>{const f=newJ(kind,sc),j=d.j;if(!j)return f;return{hol
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
 const MAXSETS=30,newSet=(name,kind,id=newId())=>({id,made:Date.now(),name,kind,cur:0,scenes:FACT(kind),saved:Array(8).fill(null),j:newJ(kind,FACT(kind))});
 /* scenes and cur always belong to the playing set, sets[si] */
-let sets=[newSet('Starter','starter','starter'),newSet('Experimental','lab','lab')],si=0,scenes=sets[0].scenes,cur=0;
+let sets=[newSet('Hard','hard','hard'),newSet('Starter','starter','starter'),newSet('Experimental','lab','lab')],si=0,scenes=sets[0].scenes,cur=0;
 const KEY='lcacid-sets',PREV=KEY,OLD='lcacid';
 const num=(x,f,a=0,b=1)=>Number.isFinite(x)?Math.max(a,Math.min(b,x)):f,cleanName=(s,f)=>typeof s==='string'&&s.trim()?s.trim().slice(0,20):f;
 /* accepts saved or imported scenes, replacing anything missing or out of range with the original value */
 const moKey=k=>{const[a,n]=k.split('.');return a==='g'?n!=='scale'&&Object.hasOwn(GP,n):/^[0-7]$/.test(a)&&Object.hasOwn(VP,n)};
 function cleanMo(m){const o={};for(const[k,x]of Object.entries(m&&typeof m==='object'?m:{})){if(!moKey(k)||!(x?.len>=.1&&x.len<=600)||!Array.isArray(x.pts))continue;let p=-1;const q=x.pts.slice(0,4000).filter(a=>Array.isArray(a)&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&a[0]>=p&&a[0]<=x.len+.01&&(p=a[0],true)).map(a=>[a[0],num(a[1],0,-1,1)]);if(q.length>1)o[k]={len:x.len,pts:q}}return o}
 function clean(d,mig=true){if(!Array.isArray(d?.scenes)||d.scenes.length!==8)return null;return FACT(d.kind).map((f,i)=>{const s=mig&&isOld(d,i)?{}:d.scenes[i]||{},o={name:cleanName(typeof s.name==='string'&&s.name.trim().toLowerCase()===f.name.toLowerCase()?f.name:s.name,f.name),g:{rootNote:Math.round(num(s.g?.rootNote,f.g.rootNote,0,127))},v:[]};for(const k of GK)o.g[k]=num(s.g?.[k],f.g[k]);
- o.v=f.v.map((x,j)=>{let y=s.v?.[j]||{};/* scenes from before the Broken source: rescale the knobs whose ranges grew */if(y.character!=null&&y.broken==null)y={...y,character:y.character*.75,shape:y.shape*.6,rate:y.rate*MR};const z={semi:Math.round(num(y.semi,x.semi,-96,96)),on:typeof y.on==='boolean'?y.on:x.on,ed:typeof y.ed==='string'&&EDOK.test(y.ed)?y.ed:x.ed||''};for(const k of VK)z[k]=num(y[k],x[k]);/* Instrument is a position in a list that grows: kn is the list's length when saved */if(y.kind!=null&&!s.kn)z.kind=Math.round(z.kind*9)/NK;else if(s.kn&&s.kn!==NK)z.kind=Math.min(NK,Math.round(z.kind*s.kn))/NK;return z});o.kn=NK;o.mo=cleanMo(s.mo);return o})}
+ o.v=f.v.map((x,j)=>{let y=s.v?.[j]||{};/* scenes from before the Broken source: rescale the knobs whose ranges grew */if(y.character!=null&&y.broken==null)y={...y,character:y.character*.75,shape:y.shape*.6,rate:y.rate*MR};const z={semi:Math.round(num(y.semi,x.semi,-96,96)),on:typeof y.on==='boolean'?y.on:x.on,ed:typeof y.ed==='string'&&EDOK.test(y.ed)?y.ed:x.ed||''};for(const k of VK)z[k]=num(y[k],x[k]);/* Instrument is a position in a list that grows: kn is the list's length when saved */if(y.kind!=null&&!s.kn)z.kind=Math.round(z.kind*9)/NK;else if(s.kn&&s.kn!==NK)z.kind=Math.min(NK,Math.round(z.kind*s.kn))/NK;/* and Sound on a drum is a place in the machine list, which grew to eight: mn is its length when saved */{const kd=Math.round(z.kind*NK),mn=s.mn||7;if(y.character!=null&&z.vtype<=.5&&kd>0&&kd!==AKI&&kd!==SKI&&mn!==DRN.length)z.character=z.character*(mn-1)/(DRN.length-1)}return z});o.kn=NK;o.mn=DRN.length;o.mo=cleanMo(s.mo);return o})}
 const cleanSaved=d=>{const a=Array.isArray(d.saved)?d.saved:[];if(!a.some(Boolean))return Array(8).fill(null);const f=FACT(d.kind),c=clean({kind:d.kind,scenes:R(8).map(i=>a[i]||f[i])},false);return c.map((x,i)=>a[i]?x:null)};
-const cleanSet=(d,n)=>{const s=clean(d);return s&&{id:typeof d.id==='string'&&/^[a-z0-9]{3,40}$/.test(d.id)?d.id:'',made:num(d.made,0,0,1e14),name:cleanName(typeof d.name==='string'?d.name.replace(/^(Starter|Experimental) set$/,'$1').replace(/^New set( \d+)?$/,'Untitled$1'):d.name,n),kind:['blank','lab'].includes(d.kind)?d.kind:'starter',cur:num(d.cur,0,0,7)|0,scenes:s,saved:cleanSaved(d),j:R(8).some(i=>isOld(d,i))?newJ(d.kind,s):cleanJ(d,d.kind,s)}};
+const cleanSet=(d,n)=>{const s=clean(d);return s&&{id:typeof d.id==='string'&&/^[a-z0-9]{3,40}$/.test(d.id)?d.id:'',made:num(d.made,0,0,1e14),name:cleanName(typeof d.name==='string'?d.name.replace(/^(Starter|Experimental) set$/,'$1').replace(/^New set( \d+)?$/,'Untitled$1'):d.name,n),kind:['blank','lab','hard'].includes(d.kind)?d.kind:'starter',cur:num(d.cur,0,0,7)|0,scenes:s,saved:cleanSaved(d),j:R(8).some(i=>isOld(d,i))?newJ(d.kind,s):cleanJ(d,d.kind,s)}};
 /* a file or saved state holds either sets, or the eight scenes of an earlier version */
 const readSets=d=>(Array.isArray(d?.sets)?d.sets.map((s,i)=>cleanSet(s,'Set '+(i+1))):[cleanSet(d,'Starter')]).filter(Boolean);
 const use=(s,c)=>{si=s;scenes=sets[s].scenes;cur=sets[s].cur=c};
 const TIMES=[0,10,30,60,120,300,600],tname=s=>!s?'Off':s<60?s+' s':s/60+' min';let mt=0,stems=false,sr=1;
-try{const now=localStorage.getItem(KEY),d=JSON.parse(now??localStorage.getItem(PREV)??localStorage.getItem(OLD)),c=readSets(d);if(c.length){if(!now&&c.length<MAXSETS)c.push(newSet('Experimental','lab'));fixIds(c);sets=c;si=num(d.si,0,0,c.length-1)|0;use(si,sets[si].cur);mt=num(d.mt,0,0,TIMES.length-1)|0;sr=num(d.sr,1,0,3)|0;stems=d.stems===true}}catch{}
+try{const now=localStorage.getItem(KEY),d=JSON.parse(now??localStorage.getItem(PREV)??localStorage.getItem(OLD)),c=readSets(d);if(c.length){if(!now&&c.length<MAXSETS)c.push(newSet('Experimental','lab'));/* the Hard set came later: it goes first */let sh=0;if(!c.some(s=>s.id==='hard'||s.kind==='hard')&&c.length<MAXSETS){c.unshift(newSet('Hard','hard','hard'));sh=1}fixIds(c);sets=c;si=sh?0:num(d.si,0,0,c.length-1)|0;use(si,sets[si].cur);mt=num(d.mt,0,0,TIMES.length-1)|0;sr=num(d.sr,1,0,3)|0;stems=d.stems===true}}catch{}
 /* sets that ship with the synth share one id everywhere, so two computers don't end up with two copies */
-function fixIds(a){for(const k of ['starter','lab'])if(!a.some(s=>s.id===k)){const s=a.find(s=>!s.id&&s.kind===k);if(s)s.id=k}const seen=new Set();a.forEach((s,i)=>{if(!s.id||seen.has(s.id))s.id=newId();seen.add(s.id);s.made||=i+1})}
+function fixIds(a){for(const k of ['starter','lab','hard'])if(!a.some(s=>s.id===k)){const s=a.find(s=>!s.id&&s.kind===k);if(s)s.id=k}const seen=new Set();a.forEach((s,i)=>{if(!s.id||seen.has(s.id))s.id=newId();seen.add(s.id);s.made||=i+1})}
 let full=false;function storeLocal(){try{localStorage.setItem(KEY,JSON.stringify({sets,si,mt,stems,sr}));full=false}catch{if(!full)say('Chrome couldn’t save your scenes. Save them to a file from the Scenes popup.');full=true}}
 function store(){storeLocal();libLater()}
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(store,600)};
@@ -583,7 +613,7 @@ $('#strec').onclick=()=>{if(stRec!=null){stRec=null;return touch()}const v=S().v
 $('#strest').onclick=()=>{const v=S().v[sel];if(stRec==null||!edOk(v))return;stPos=(stPos+1)%edLen(v);touch()};
 $('#stless').onclick=()=>edResize(-1);$('#stmore').onclick=()=>edResize(1);
 /* ---- mutate and undo: both travel over the morph time, like a scene change ---- */
-const undo=[],SAFE=new Set('arr pitch character vtype kind tmpl action level atk rel gsend root scale tuning glide lowcut master tempo freeze ghold gtape size gmix width meter dfollow sfollow'.split(' ').concat(GK.filter(k=>k[0]==='x'),DV,CK,BK));
+const undo=[],SAFE=new Set('arr pitch character vtype kind aeng tmpl action level atk rel gsend root scale tuning glide lowcut master tempo freeze ghold gtape size gmix width meter dfollow sfollow'.split(' ').concat(GK.filter(k=>k[0]==='x'),DV,CK,BK));
 /* patterns change in their own steps: often a new seed and a hit or a turn more or less, now and then a new step count, rate or shape */
 function patMut(v,s){const r=Math.random,pm=()=>r()<.5?-1:1,by=()=>pm()*(1+Math.floor(r()*s));
  if(r()<.2+.12*s)v.seed=Math.floor(r()*128)/127;if(r()<.3+.1*s)v.hits=clamp(v.hits+by()/32,1/32,1);if(r()<.2+.1*s)v.rot=clamp(v.rot+by()/31);
@@ -615,7 +645,7 @@ let base={},gone={};try{const d=JSON.parse(localStorage.getItem(LK))||{};base=d.
 const libKeep=()=>{try{localStorage.setItem(LK,JSON.stringify({base,gone}))}catch{}};
 const r6=x=>typeof x==='number'?Math.round(x*1e6)/1e6:x,sceneKey=s=>s&&[s.name,s.g.rootNote,GK.filter(k=>k!=='root').map(k=>r6(s.g[k])),s.v.map(v=>[v.semi,v.on?1:0,VK.filter(k=>k!=='pitch').map(k=>r6(v[k]))]),Object.keys(s.mo).sort().map(k=>[k,s.mo[k].len,s.mo[k].pts])];
 const hashOf=s=>{const x=JSON.stringify([s.name,s.scenes.map(sceneKey),s.saved.map(sceneKey),s.j]);let a=5381,b=52711;for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return (a>>>0).toString(36)+(b>>>0).toString(36)+x.length.toString(36)};
-const untouched=s=>['starter','lab'].includes(s.id)&&hashOf(s)===hashOf({...newSet(s.id==='lab'?'Experimental':'Starter',s.kind),name:s.id==='lab'?'Experimental':'Starter'});
+const FSN={starter:'Starter',lab:'Experimental',hard:'Hard'},untouched=s=>Object.hasOwn(FSN,s.id)&&hashOf(s)===hashOf({...newSet(FSN[s.id],s.kind),name:FSN[s.id]});
 const fileName=s=>(s.name.replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim()||'Set');
 const libDb=()=>new Promise((ok,no)=>{const q=indexedDB.open('lcacid-library',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const libHandle=v=>libDb().then(d=>new Promise((ok,no)=>{const x=d.transaction('k','readwrite'),o=x.objectStore('k'),q=v===undefined?o.get('dir'):v?o.put(v,'dir'):o.delete('dir');x.oncomplete=()=>ok(q.result);x.onerror=()=>no(x.error)}));
@@ -638,7 +668,7 @@ async function libSync(){
   const s=sets[k],h=hashOf(s);if(h===f.h){base[id]=h;continue}
   if(base[id]===f.h)continue; /* only ours changed: written below */
   if(base[id]===h||(!base[id]&&untouched(s))){adopt(k,f.s);base[id]=f.h;notes.push(`Updated “${f.s.name}” from the library.`);continue}
-  if(!base[id]&&['starter','lab'].includes(id)&&hashOf(f.s)&&untouched(f.s)){base[id]=f.h;continue}
+  if(!base[id]&&Object.hasOwn(FSN,id)&&hashOf(f.s)&&untouched(f.s)){base[id]=f.h;continue}
   if(sets.length<MAXSETS){const c=f.s;c.id=newId();c.made=Date.now();c.name=unique(c.name.slice(0,14)+' other');sets.push(c);base[id]=f.h;notes.push(`“${s.name}” was changed in two places, so both versions were kept.`)}else{notes.push(`“${s.name}” was changed in two places. Delete a set to make room for the other version.`);base[id]=h;continue}}
  for(let k=sets.length-1;k>=0;k--){const s=sets[k];if(F.has(s.id)||!base[s.id])continue;
   if(base[s.id]===hashOf(s)&&sets.length>1&&k!==si&&await inBin(s.id)){sets.splice(k,1);if(si>k)use(si-1,cur);delete base[s.id];notes.push(`“${s.name}” was deleted in the library.`)}}
